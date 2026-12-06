@@ -376,17 +376,23 @@ export function ChaosLabView({
               variant={
                 res.duplicate_mutating_calls === 0 ? "success" : "danger"
               }
-              appearance="soft"
+              appearance="default"
+              layout="vertical"
+              className={
+                res.duplicate_mutating_calls === 0
+                  ? "border-success-base/40 bg-static"
+                  : "border-error-base/40 bg-static"
+              }
             >
               <InlineAlertIcon>
                 <RiShieldCheckLine />
               </InlineAlertIcon>
-              <InlineAlertContent>
-                <InlineAlertHeading>
-                  <InlineAlertTitle>
+              <InlineAlertContent className="min-w-0">
+                <InlineAlertHeading className="min-w-0">
+                  <InlineAlertTitle className="text-strongest whitespace-normal break-words">
                     {`Action: ${res.action_taken}${res.amount_usd > 0 ? ` ($${res.amount_usd.toFixed(2)})` : ""}${res.target_order_id ? ` · ${res.target_order_id}` : ""}`}
                   </InlineAlertTitle>
-                  <InlineAlertDescription>
+                  <InlineAlertDescription className="text-body line-clamp-none whitespace-normal break-words leading-relaxed">
                     {res.customer_response.replace(/\*\*/g, "")}
                   </InlineAlertDescription>
                 </InlineAlertHeading>

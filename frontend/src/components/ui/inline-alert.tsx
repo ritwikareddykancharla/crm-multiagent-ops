@@ -321,7 +321,7 @@ function InlineAlertHeading({
     <div
       data-slot="inline-alert-heading"
       className={cn(
-        "flex flex-col items-start gap-1",
+        "flex min-w-0 flex-col items-start gap-1",
         layout === "horizontal" && "flex-1",
         layout === "vertical" && "w-full",
         className
@@ -332,14 +332,11 @@ function InlineAlertHeading({
 }
 
 function InlineAlertTitle({ className, ...props }: React.ComponentProps<"p">) {
-  const { layout } = useInlineAlertContext()
-
   return (
     <p
       data-slot="inline-alert-title"
       className={cn(
-        "text-ui-control-md font-semibold",
-        layout === "horizontal" && "min-w-0 truncate",
+        "text-ui-control-md min-w-0 font-semibold whitespace-normal break-words",
         className
       )}
       {...props}
@@ -351,15 +348,13 @@ function InlineAlertDescription({
   className,
   ...props
 }: React.ComponentProps<"p">) {
-  const { appearance, layout } = useInlineAlertContext()
+  const { appearance } = useInlineAlertContext()
 
   return (
     <p
       data-slot="inline-alert-description"
       className={cn(
-        "text-paragraph-xs w-full",
-        layout === "horizontal" && "line-clamp-2",
-        layout === "vertical" && "line-clamp-5",
+        "text-paragraph-xs w-full whitespace-normal break-words leading-relaxed",
         appearance === "default" && "text-body",
         className
       )}
