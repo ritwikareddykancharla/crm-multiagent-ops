@@ -1,0 +1,242 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "crm-multiagent-ops",
+  "elements": [
+    {
+      "id": "tkt",
+      "type": "rectangle",
+      "x": 36,
+      "y": 115,
+      "width": 236,
+      "height": 116,
+      "strokeColor": "#4338CA",
+      "backgroundColor": "#E0E7FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6000
+    },
+    {
+      "id": "tkt_t",
+      "type": "text",
+      "x": 48,
+      "y": 127,
+      "width": 212,
+      "height": 96,
+      "text": "Agent 1: Tier Triage\nClassifies intent & order IDs\nDetects VIP / chargeback risk\nEmits compact TriageHandoff\n(no bloated raw chat history)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "chs",
+      "type": "rectangle",
+      "x": 36,
+      "y": 262,
+      "width": 236,
+      "height": 95,
+      "strokeColor": "#BE185D",
+      "backgroundColor": "#FCE7F3",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6001
+    },
+    {
+      "id": "chs_t",
+      "type": "text",
+      "x": 48,
+      "y": 274,
+      "width": 212,
+      "height": 75,
+      "text": "Timeout Chaos Injector\nInjects 15%\u201330% API timeouts\nPost-commit ACK drop faults\n40-case regression suite",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "lkp",
+      "type": "rectangle",
+      "x": 340,
+      "y": 115,
+      "width": 264,
+      "height": 116,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#EDE9FE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6002
+    },
+    {
+      "id": "lkp_t",
+      "type": "text",
+      "x": 352,
+      "y": 127,
+      "width": 240,
+      "height": 96,
+      "text": "Agent 2: Policy Lookup\nMCP read-only CRM queries\nOrder status, warranty windows\nVIP/Enterprise tier exceptions\nOutputs typed PolicyAssessment",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "act",
+      "type": "rectangle",
+      "x": 340,
+      "y": 262,
+      "width": 264,
+      "height": 95,
+      "strokeColor": "#0E7490",
+      "backgroundColor": "#CFFAFE",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6003
+    },
+    {
+      "id": "act_t",
+      "type": "text",
+      "x": 352,
+      "y": 274,
+      "width": 240,
+      "height": 75,
+      "text": "Agent 3: Action / Escalate\nExecutes refund/credit or\nTier-2 specialist escalation\nAutomatic retry w/ same key",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "idp",
+      "type": "rectangle",
+      "x": 674,
+      "y": 115,
+      "width": 266,
+      "height": 116,
+      "strokeColor": "#047857",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6004
+    },
+    {
+      "id": "idp_t",
+      "type": "text",
+      "x": 686,
+      "y": 127,
+      "width": 242,
+      "height": 96,
+      "text": "Idempotent MCP Server\nSHA-256 idempotency_key table\nIntercepted 5 post-commit ACK\ntimeout replays safely:\n0 duplicate refunds issued",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "lf",
+      "type": "rectangle",
+      "x": 674,
+      "y": 262,
+      "width": 266,
+      "height": 95,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6005
+    },
+    {
+      "id": "lf_t",
+      "type": "text",
+      "x": 686,
+      "y": 274,
+      "width": 242,
+      "height": 75,
+      "text": "LangFuse / OTel Telemetry\n$0.00158 avg cost / ticket\n(-98.0% vs $0.0794 monolith)\n1,442ms p95 (-37.3% latency)",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "ui",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 115,
+      "width": 252,
+      "height": 116,
+      "strokeColor": "#4338CA",
+      "backgroundColor": "#E0E7FF",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6006
+    },
+    {
+      "id": "ui_t",
+      "type": "text",
+      "x": 1022,
+      "y": 127,
+      "width": 228,
+      "height": 96,
+      "text": "Create UI Pro (Midnight)\nLangFuse Cost & Sparklines\nLive Timeout Chaos Lab\n40-Case CI Regression Table\nCRM Idempotency Ledger",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    },
+    {
+      "id": "aws",
+      "type": "rectangle",
+      "x": 1010,
+      "y": 262,
+      "width": 252,
+      "height": 95,
+      "strokeColor": "#18181B",
+      "backgroundColor": "#F4F4F5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "seed": 6007
+    },
+    {
+      "id": "aws_t",
+      "type": "text",
+      "x": 1022,
+      "y": 274,
+      "width": 228,
+      "height": 75,
+      "text": "13 Pytest + AWS Deploy\nPostgres 16 + Docker Compose\nGitHub Actions CI (0 dups)\nS3 OAC + CloudFront + Lambda",
+      "fontSize": 14,
+      "fontFamily": 1,
+      "strokeColor": "#141413"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#F8F7FC"
+  }
+}

@@ -6,6 +6,13 @@ Built as a standalone production reference repository targeting enterprise custo
 
 ---
 
+
+## System Architecture (Excalidraw)
+
+![Architecture Diagram](./docs/architecture.svg)
+
+> Editable Excalidraw source: [`docs/architecture.excalidraw`](./docs/architecture.excalidraw)
+
 ## Measured 40-Case Contact-Center CI Regression Results
 
 Executed via `python3 benchmarks/run_benchmark.py` (saved in [benchmarks/results.json](benchmarks/results.json)) across **40 contact-center tickets** spanning refund eligibility (10), VIP/Enterprise tier exceptions (8), multi-order disputes (8), angry/chargeback de-escalation (6), missing account info (4), and chaos stress tests (4) under **15% injected API timeouts** (30% on chaos stress cases):

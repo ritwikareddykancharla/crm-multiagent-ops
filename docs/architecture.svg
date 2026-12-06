@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 440" width="1300" height="440">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#18181B" stroke-width="2" stroke-linecap="round"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1300" height="440" rx="10" fill="#F8F7FC"/>
+  <text x="36" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="21" font-weight="800" fill="#141413">CRM Multi-Agent Ops — Scoped 3-Agent Triage &amp; Idempotent MCP Pipeline</text>
+  <text x="36" y="65" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#52514E">Intent Triage -&gt; Order/Policy Lookup -&gt; Idempotent Refund/Credit Execution + LangFuse Cost-Per-Task</text>
+  <text x="36" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">1. TRIAGE &amp; TYPED HANDOFF</text>
+  <text x="340" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">2. SCOPED AGENTS &amp; LOOKUP</text>
+  <text x="674" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">3. IDEMPOTENT MCP &amp; LEDGER</text>
+  <text x="1010" y="98" font-family="ui-monospace, Menlo, monospace" font-size="10.5" font-weight="700" fill="#52514E">4. OPS CONSOLE &amp; LANGFUSE</text>
+  <path d="M 272.0 173.0 C 306.0 173.0, 306.0 173.0, 336.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="257.4" y="156.0" width="97.2" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="306.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">TriageHandoff</text>
+  <path d="M 272.0 309.5 C 473.0 309.5, 473.0 173.0, 670.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="434.0" y="224.2" width="78.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="473.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">15% faults</text>
+  <line x1="472.0" y1="231.0" x2="472.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 604.0 309.5 C 639.0 309.5, 639.0 173.0, 670.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="596.8" y="224.2" width="84.4" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="639.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">SHA-256 key</text>
+  <line x1="807.0" y1="231.0" x2="807.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M 940.0 309.5 C 975.0 309.5, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="937.0" y="224.2" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="975.0" y="236.2" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">traces</text>
+  <path d="M 940.0 173.0 C 975.0 173.0, 975.0 173.0, 1006.0 173.0" fill="none" stroke="#18181B" stroke-width="1.9" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+  <rect x="937.0" y="156.0" width="76.0" height="17" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="1.2"/>
+  <text x="975.0" y="168.0" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="9.5" font-weight="700" fill="#141413">ledger</text>
+  <line x1="1136.0" y1="231.0" x2="1136.0" y2="260.0" stroke="#18181B" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="40" y="119" width="236" height="116" rx="8" fill="#18181B"/>
+  <rect x="36" y="115" width="236" height="116" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
+  <text x="50" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Agent 1: Tier Triage</text>
+  <text x="50" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Classifies intent &amp; order IDs</text>
+  <text x="50" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Detects VIP / chargeback risk</text>
+  <text x="50" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Emits compact TriageHandoff</text>
+  <text x="50" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">(no bloated raw chat history)</text>
+  <rect x="40" y="266" width="236" height="95" rx="8" fill="#18181B"/>
+  <rect x="36" y="262" width="236" height="95" rx="8" fill="#FCE7F3" stroke="#BE185D" stroke-width="2.2"/>
+  <text x="50" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Timeout Chaos Injector</text>
+  <text x="50" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Injects 15%–30% API timeouts</text>
+  <text x="50" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Post-commit ACK drop faults</text>
+  <text x="50" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">40-case regression suite</text>
+  <rect x="344" y="119" width="264" height="116" rx="8" fill="#18181B"/>
+  <rect x="340" y="115" width="264" height="116" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2.2"/>
+  <text x="354" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Agent 2: Policy Lookup</text>
+  <text x="354" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">MCP read-only CRM queries</text>
+  <text x="354" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Order status, warranty windows</text>
+  <text x="354" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">VIP/Enterprise tier exceptions</text>
+  <text x="354" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Outputs typed PolicyAssessment</text>
+  <rect x="344" y="266" width="264" height="95" rx="8" fill="#18181B"/>
+  <rect x="340" y="262" width="264" height="95" rx="8" fill="#CFFAFE" stroke="#0E7490" stroke-width="2.2"/>
+  <text x="354" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Agent 3: Action / Escalate</text>
+  <text x="354" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Executes refund/credit or</text>
+  <text x="354" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Tier-2 specialist escalation</text>
+  <text x="354" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Automatic retry w/ same key</text>
+  <rect x="678" y="119" width="266" height="116" rx="8" fill="#18181B"/>
+  <rect x="674" y="115" width="266" height="116" rx="8" fill="#D1FAE5" stroke="#047857" stroke-width="2.2"/>
+  <text x="688" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Idempotent MCP Server</text>
+  <text x="688" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">SHA-256 idempotency_key table</text>
+  <text x="688" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Intercepted 5 post-commit ACK</text>
+  <text x="688" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">timeout replays safely:</text>
+  <text x="688" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">0 duplicate refunds issued</text>
+  <rect x="678" y="266" width="266" height="95" rx="8" fill="#18181B"/>
+  <rect x="674" y="262" width="266" height="95" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+  <text x="688" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">LangFuse / OTel Telemetry</text>
+  <text x="688" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">$0.00158 avg cost / ticket</text>
+  <text x="688" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">(-98.0% vs $0.0794 monolith)</text>
+  <text x="688" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">1,442ms p95 (-37.3% latency)</text>
+  <rect x="1014" y="119" width="252" height="116" rx="8" fill="#18181B"/>
+  <rect x="1010" y="115" width="252" height="116" rx="8" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
+  <text x="1024" y="141" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">Create UI Pro (Midnight)</text>
+  <text x="1024" y="161" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">LangFuse Cost &amp; Sparklines</text>
+  <text x="1024" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Live Timeout Chaos Lab</text>
+  <text x="1024" y="193" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">40-Case CI Regression Table</text>
+  <text x="1024" y="209" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">CRM Idempotency Ledger</text>
+  <rect x="1014" y="266" width="252" height="95" rx="8" fill="#18181B"/>
+  <rect x="1010" y="262" width="252" height="95" rx="8" fill="#F4F4F5" stroke="#18181B" stroke-width="2.2"/>
+  <text x="1024" y="288" font-family="system-ui, -apple-system, sans-serif" font-size="14.5" font-weight="800" fill="#141413">13 Pytest + AWS Deploy</text>
+  <text x="1024" y="308" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">Postgres 16 + Docker Compose</text>
+  <text x="1024" y="324" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">GitHub Actions CI (0 dups)</text>
+  <text x="1024" y="340" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" fill="#27272A">S3 OAC + CloudFront + Lambda</text>
+  <rect x="36" y="388" width="1226" height="32" rx="6" fill="#4338CA"/>
+  <text x="54" y="409" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#EEF2FF">Measured (40-case chaos suite @ 15% timeouts): Accuracy 40% -&gt; 100% | 0 Duplicate Refunds | -98.0% Cost ($0.00158/ticket) | -37.3% p95</text>
+</svg>
