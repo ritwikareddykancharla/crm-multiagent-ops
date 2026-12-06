@@ -1,0 +1,9 @@
+[project]
+name = "crm-multiagent-ops"
+version = "1.0.0"
+description = "Multi-Agent CRM & Contact-Center Resolution Pipeline (MCP + Idempotent Tools + LangFuse)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

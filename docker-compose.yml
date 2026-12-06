@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: crm-multiagent-postgres
+    environment:
+      POSTGRES_USER: crm_ops
+      POSTGRES_PASSWORD: crm_ops_dev_password
+      POSTGRES_DB: crm_multiagent
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm_ops -d crm_multiagent"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crm-multiagent-backend
+    environment:
+      DATABASE_URL: postgresql://crm_ops:crm_ops_dev_password@postgres:5432/crm_multiagent
+      CRM_DB_PATH: /tmp/crm_multiagent.db
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    container_name: crm-multiagent-frontend
+    working_dir: /app/frontend
+    volumes:
+      - ./frontend:/app/frontend
+    ports:
+      - "5173:5173"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - backend
