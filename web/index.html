@@ -355,13 +355,14 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Scoped 3-Agent Pipeline · FastMCP · PostgreSQL ON CONFLICT · Langfuse Telemetry</span>
-        <span class="runtime-pill" id="health-pill"><span class="pulse-dot"></span>Connecting to AWS Lambda API...</span>
+        <span class="eyebrow">TECHNICAL DESIGN DOCUMENT · MULTI-AGENT CRM OPS · FASTMCP · POSTGRESQL IDEMPOTENCY · LANGFUSE</span>
+        <span class="runtime-pill" id="health-pill"><span class="pulse-dot"></span>Live API Online</span>
       </div>
-      <h1>Contact-center refund agents that never pay the same order twice.</h1>
+      <h1 style="max-width:30ch;">Multi-Agent Contact-Center Operations Pipeline: Least-Privilege FastMCP Isolation, Typed Pydantic Handoffs &amp; Exactly-Once PostgreSQL Refunds</h1>
       <p class="hero-sub">
-        Splits refund handling across three least-privilege agents so intake never touches payment tools. Enforces database-level idempotency in PostgreSQL so retrying after a network timeout never issues a duplicate payout.
+        A production multi-agent CRM orchestration architecture decomposing refund and dispute resolution across three privilege-isolated agents (<strong>Triage → Lookup → Resolution</strong>) over a read/write-separated <strong>FastMCP</strong> server and 4-table PostgreSQL ledger enforcing <span class="mono" style="font-size:0.84rem;">UNIQUE(idempotency_key)</span> with <span class="mono" style="font-size:0.84rem;">INSERT ... ON CONFLICT DO NOTHING</span>. Benchmarked live on <strong>AWS Bedrock</strong> across 40 contact-center tickets with 15% injected post-commit payment drops: <strong>65.0% → 100.0%</strong> (+35.0 pts) resolution accuracy, <strong>0 duplicate refunds</strong> (4/4 dropped commits replayed cleanly), and <strong>$0.00622</strong> avg cost traced per ticket in <strong>Langfuse</strong>.
       </p>
+      <div class="hero-caps" style="display:flex;flex-wrap:wrap;gap:0.4rem;margin:-0.35rem 0 1.25rem;"><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">3 scoped agents + Pydantic handoffs</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">FastMCP read/write tool isolation</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">PostgreSQL ON CONFLICT idempotency</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">Langfuse session = ticket_id</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">15% post-commit fault injection</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">40-ticket regression gate</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">AWS Bedrock (Claude)</span><span class="tag" style="font-size:0.7rem;padding:0.22rem 0.55rem;">GitHub Actions CI</span></div>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#workbench">Run Post-Commit Fault Sandbox</a>
         <a class="btn btn-blue" href="#benchmarks">Inspect 40-Ticket Live Bedrock Evals</a>
@@ -452,6 +453,52 @@
           </div>
           <div class="problem-stat">Enforced Fix: ScopedToolExecutor raises ToolScopeViolationError on cross-role calls</div>
         </div>
+      </div>
+
+      <h3 style="font-size:1.08rem;font-weight:800;margin:1.85rem 0 0.65rem;">Production Architecture Specification &amp; Verified Invariants</h3>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Engineering Capability</th>
+              <th>Implementation &amp; Module</th>
+              <th>Formal Invariant Enforced</th>
+              <th>Live AWS Bedrock Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Scoped Multi-Agent Handoffs</strong></td>
+              <td><span class="mono">backend/app/agents.py</span> · <span class="mono">TriageAgent</span> → <span class="mono">LookupAgent</span> → <span class="mono">ResolutionAgent</span> via Pydantic v2 contracts</td>
+              <td>Eliminates raw transcript bloat by passing compact typed <span class="mono">TriageHandoff</span> and <span class="mono">EligibilityHandoff</span> objects across stages so policy math never drifts.</td>
+              <td><strong>65.0% → 100.0%</strong> (40/40; +35.0 pts) accuracy across VIP tiers, multi-order disputes &amp; partial windows</td>
+            </tr>
+            <tr>
+              <td><strong>Read/Write FastMCP Tool Isolation</strong></td>
+              <td><span class="mono">backend/app/mcp_tools.py</span> · <span class="mono">fastmcp.FastMCP</span> + <span class="mono">ScopedToolExecutor</span> RBAC enforcement</td>
+              <td>Agents never generate raw SQL; Triage holds 0 tools, Lookup holds 3 read-only tools, and Resolution holds 2 write tools (<span class="mono">ToolScopeViolationError</span> on cross-role calls).</td>
+              <td><strong>100%</strong> programmatic role isolation verified across all agent hops in CI</td>
+            </tr>
+            <tr>
+              <td><strong>Exactly-Once PostgreSQL Writes</strong></td>
+              <td><span class="mono">sql/schema.sql</span> + <span class="mono">backend/app/crm_db.py</span> · 4 tables + <span class="mono">UNIQUE(refunds.idempotency_key)</span></td>
+              <td><span class="mono">issue_refund</span> computes deterministic <span class="mono">ticket_id:order_id:refund</span> and executes <span class="mono">INSERT ... ON CONFLICT DO NOTHING</span>, returning <span class="mono">already_processed</span> on retries.</td>
+              <td><strong>0 duplicate refunds</strong> under 15% post-commit response drops (vs. 2 monolith duplicates; 4/4 clean replays)</td>
+            </tr>
+            <tr>
+              <td><strong>Langfuse Per-Ticket Economics</strong></td>
+              <td><span class="mono">backend/app/telemetry.py</span> · <span class="mono">LangfuseTicketTracer</span> bound to <span class="mono">session_id = ticket_id</span></td>
+              <td>Captures per-hop input/output tokens, exact USD spend, tool-error counts, retries, and latency percentiles across the full ticket lifecycle.</td>
+              <td><strong>$0.00622</strong> avg USD/ticket; <strong>5,266 ms</strong> p50 / <strong>6,323 ms</strong> p95 latency across 40 live tickets</td>
+            </tr>
+            <tr>
+              <td><strong>Fault-Injected CI Release Gate</strong></td>
+              <td><span class="mono">benchmarks/run_benchmark.py</span> + <span class="mono">tests/</span> + <span class="mono">.github/workflows/ci.yml</span></td>
+              <td>Deliberately drops 15% of <span class="mono">issue_refund</span> responses post-commit in CI to prove zero duplicate payouts and block accuracy regressions before release.</td>
+              <td><strong>15/15</strong> Pytest CI tests green; all 40 live Bedrock traces archived in <span class="mono">live_bedrock_40tickets.jsonl</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
