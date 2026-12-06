@@ -1,0 +1,425 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "cc00eecb-cecc-511b-bf1a-0212b96bdbb6",
+      "type": "text",
+      "x": 32,
+      "y": 16,
+      "width": 1020,
+      "height": 30,
+      "text": "Execution Sequence \u2014 Scoped Handoffs, 15% Post-Commit Drop & Idempotent Retry",
+      "fontSize": 22,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "intake",
+      "type": "rectangle",
+      "x": 32.0,
+      "y": 84.0,
+      "width": 152,
+      "height": 44.0,
+      "strokeColor": "#0369A1",
+      "backgroundColor": "#E0F2FE",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "intake_lbl",
+      "type": "text",
+      "x": 40.0,
+      "y": 96.0,
+      "width": 136,
+      "height": 22,
+      "text": "Ticket Intake",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "triage",
+      "type": "rectangle",
+      "x": 247.0,
+      "y": 84.0,
+      "width": 154,
+      "height": 44.0,
+      "strokeColor": "#0D9488",
+      "backgroundColor": "#CCFBF1",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "triage_lbl",
+      "type": "text",
+      "x": 255.0,
+      "y": 96.0,
+      "width": 138,
+      "height": 22,
+      "text": "Triage (0 Tools)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "lookup",
+      "type": "rectangle",
+      "x": 465.0,
+      "y": 84.0,
+      "width": 162,
+      "height": 44.0,
+      "strokeColor": "#B45309",
+      "backgroundColor": "#FEF3C7",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "lookup_lbl",
+      "type": "text",
+      "x": 473.0,
+      "y": 96.0,
+      "width": 146,
+      "height": 22,
+      "text": "Lookup (Read MCP)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "resolve",
+      "type": "rectangle",
+      "x": 693.0,
+      "y": 84.0,
+      "width": 162,
+      "height": 44.0,
+      "strokeColor": "#4F46E5",
+      "backgroundColor": "#EEF2FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "resolve_lbl",
+      "type": "text",
+      "x": 701.0,
+      "y": 96.0,
+      "width": 146,
+      "height": 22,
+      "text": "Resolution (Write)",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "pg",
+      "type": "rectangle",
+      "x": 923.0,
+      "y": 84.0,
+      "width": 158,
+      "height": 44.0,
+      "strokeColor": "#7C3AED",
+      "backgroundColor": "#F3E8FF",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "pg_lbl",
+      "type": "text",
+      "x": 931.0,
+      "y": 96.0,
+      "width": 142,
+      "height": 22,
+      "text": "Postgres Ledger",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "lf",
+      "type": "rectangle",
+      "x": 1133.0,
+      "y": 84.0,
+      "width": 134,
+      "height": 44.0,
+      "strokeColor": "#059669",
+      "backgroundColor": "#D1FAE5",
+      "fillStyle": "hachure",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "roundness": {
+        "type": 3
+      },
+      "opacity": 100
+    },
+    {
+      "id": "lf_lbl",
+      "type": "text",
+      "x": 1141.0,
+      "y": 96.0,
+      "width": 118,
+      "height": 22,
+      "text": "Langfuse Trace",
+      "fontSize": 13,
+      "fontFamily": 1,
+      "strokeColor": "#0f172a",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "roughness": 1,
+      "opacity": 100
+    },
+    {
+      "id": "msg_0",
+      "type": "arrow",
+      "x": 108,
+      "y": 162,
+      "width": 216,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          216,
+          0
+        ]
+      ],
+      "strokeColor": "#0369A1",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_1",
+      "type": "arrow",
+      "x": 324,
+      "y": 202,
+      "width": 222,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          222,
+          0
+        ]
+      ],
+      "strokeColor": "#0D9488",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_2",
+      "type": "arrow",
+      "x": 546,
+      "y": 242,
+      "width": 456,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          456,
+          0
+        ]
+      ],
+      "strokeColor": "#B45309",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_3",
+      "type": "arrow",
+      "x": 546,
+      "y": 282,
+      "width": 228,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          228,
+          0
+        ]
+      ],
+      "strokeColor": "#4F46E5",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_4",
+      "type": "arrow",
+      "x": 774,
+      "y": 322,
+      "width": 228,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          228,
+          0
+        ]
+      ],
+      "strokeColor": "#7C3AED",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_5",
+      "type": "arrow",
+      "x": 1002,
+      "y": 362,
+      "width": 228,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -228,
+          0
+        ]
+      ],
+      "strokeColor": "#DC2626",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_6",
+      "type": "arrow",
+      "x": 774,
+      "y": 402,
+      "width": 228,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          228,
+          0
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeStyle": "solid",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    },
+    {
+      "id": "msg_7",
+      "type": "arrow",
+      "x": 774,
+      "y": 442,
+      "width": 426,
+      "height": 1,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          426,
+          0
+        ]
+      ],
+      "strokeColor": "#059669",
+      "strokeStyle": "dashed",
+      "strokeWidth": 2,
+      "roughness": 1,
+      "endArrowhead": "arrow",
+      "opacity": 100
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#FFFDF7",
+    "gridSize": 24
+  },
+  "files": {}
+}

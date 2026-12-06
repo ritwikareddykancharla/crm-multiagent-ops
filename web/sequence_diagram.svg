@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 476" width="1296" height="476">
+  <defs>
+    <marker id="ex-arr-0369A1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-059669" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0D9488" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0D9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-0f172a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-4F46E5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#4F46E5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-7C3AED" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#7C3AED" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-B45309" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ex-arr-DC2626" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.8 5 L 1 8.5" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <pattern id="ex-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.65"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="#FFFDF7"/>
+  <rect x="0" y="0" width="1296" height="476" rx="8" fill="url(#ex-grid)"/>
+  <text x="32" y="38" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="22" font-weight="700" fill="#0f172a">Execution Sequence — Scoped Handoffs, 15% Post-Commit Drop &amp; Idempotent Retry</text>
+  <text x="32" y="61" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13.5" fill="#475569">Excalidraw Sequence Diagram · End-to-End Contact-Center Dispute with Least-Privilege FastMCP &amp; Exactly-Once DB Commit</text>
+  <rect x="32.0" y="84.0" width="152" height="44.0" rx="7" fill="#E0F2FE" stroke="none"/>
+  <path d="M 40.1 84.1 Q 108.1 83.9 176.3 82.9 Q 183.8 84.0 184.7 90.6 Q 185.1 105.1 184.4 119.9 Q 183.3 127.1 178.1 128.4 Q 108.1 128.9 40.1 127.7 Q 32.9 127.5 32.5 121.8 Q 31.7 106.4 32.6 90.0 Q 32.6 83.3 38.5 83.4" fill="none" stroke="#0369A1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 38.3 85.4 Q 107.8 85.1 175.8 83.2 Q 182.4 83.9 185.4 91.1 Q 184.7 104.9 182.6 120.1 Q 185.4 128.6 178.4 128.9 Q 107.2 127.0 39.4 126.9 Q 31.9 128.1 31.2 122.5 Q 30.6 107.4 30.5 92.5 Q 31.7 82.9 39.4 84.7" fill="none" stroke="#0369A1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="108" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Ticket Intake</text>
+  <line x1="108" y1="128.0" x2="108" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="247.0" y="84.0" width="154" height="44.0" rx="7" fill="#CCFBF1" stroke="none"/>
+  <path d="M 253.8 83.9 Q 324.4 83.5 393.5 84.5 Q 400.9 84.8 400.9 91.5 Q 401.1 105.4 400.7 121.1 Q 400.9 128.5 394.4 128.5 Q 323.4 128.9 255.0 127.7 Q 248.0 127.9 246.5 119.9 Q 247.4 106.5 247.4 90.8 Q 246.0 82.8 254.3 84.4" fill="none" stroke="#0D9488" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 255.4 85.0 Q 324.2 85.5 392.4 85.4 Q 401.0 83.9 401.4 90.5 Q 401.0 107.2 401.6 122.3 Q 401.0 127.0 394.0 128.8 Q 323.4 128.4 254.5 127.6 Q 245.4 128.7 246.4 122.6 Q 245.4 106.7 247.3 92.2 Q 248.1 85.2 254.7 84.5" fill="none" stroke="#0D9488" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="324" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Triage (0 Tools)</text>
+  <line x1="324" y1="128.0" x2="324" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="465.0" y="84.0" width="162" height="44.0" rx="7" fill="#FEF3C7" stroke="none"/>
+  <path d="M 472.6 84.6 Q 546.0 83.7 619.2 83.7 Q 627.1 85.0 626.4 91.9 Q 627.7 105.6 627.4 122.1 Q 627.9 128.6 619.6 127.7 Q 545.7 127.5 471.9 128.8 Q 465.6 127.5 465.4 121.2 Q 464.0 105.4 464.4 90.0 Q 465.4 84.3 471.7 85.0" fill="none" stroke="#B45309" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 471.7 83.0 Q 545.8 83.7 619.0 83.5 Q 627.6 84.4 625.7 91.5 Q 627.3 104.7 626.3 121.7 Q 627.9 128.9 619.5 129.2 Q 546.1 128.5 471.3 127.4 Q 463.9 126.8 465.7 119.7 Q 465.5 105.7 464.4 90.8 Q 466.1 84.3 471.8 84.3" fill="none" stroke="#B45309" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="546" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Lookup (Read MCP)</text>
+  <line x1="546" y1="128.0" x2="546" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="693.0" y="84.0" width="162" height="44.0" rx="7" fill="#EEF2FF" stroke="none"/>
+  <path d="M 700.2 82.9 Q 773.3 84.9 848.7 84.5 Q 856.1 84.5 855.4 91.9 Q 854.2 105.9 855.6 120.2 Q 855.4 127.0 847.0 127.6 Q 774.5 128.7 699.9 128.4 Q 692.7 127.6 692.2 120.8 Q 694.1 106.3 692.9 91.2 Q 693.3 84.6 700.0 84.1" fill="none" stroke="#4F46E5" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 699.3 84.8 Q 775.3 84.3 846.7 83.6 Q 855.5 83.0 856.2 89.8 Q 856.3 106.8 855.3 121.2 Q 856.3 128.0 849.3 129.5 Q 772.8 129.3 700.1 129.1 Q 691.9 129.0 692.9 121.6 Q 692.6 104.7 693.2 92.3 Q 692.6 83.5 700.7 83.8" fill="none" stroke="#4F46E5" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="774" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Resolution (Write)</text>
+  <line x1="774" y1="128.0" x2="774" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="923.0" y="84.0" width="158" height="44.0" rx="7" fill="#F3E8FF" stroke="none"/>
+  <path d="M 928.8 83.8 Q 1001.3 84.9 1074.4 84.3 Q 1080.9 83.5 1080.8 91.7 Q 1080.6 106.4 1080.4 120.5 Q 1082.2 127.5 1073.5 128.0 Q 1002.7 129.0 929.4 129.1 Q 923.0 127.3 921.9 120.2 Q 922.6 105.7 923.3 91.8 Q 924.1 85.2 930.5 84.3" fill="none" stroke="#7C3AED" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 931.0 85.4 Q 1001.4 84.1 1072.7 84.7 Q 1082.5 85.5 1081.1 91.3 Q 1082.0 105.2 1082.2 120.5 Q 1082.0 127.8 1074.3 129.3 Q 1000.7 128.8 929.2 128.3 Q 922.5 128.0 921.8 121.6 Q 923.9 105.1 923.4 92.4 Q 922.8 83.2 928.7 83.9" fill="none" stroke="#7C3AED" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1002" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Postgres Ledger</text>
+  <line x1="1002" y1="128.0" x2="1002" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="1133.0" y="84.0" width="134" height="44.0" rx="7" fill="#D1FAE5" stroke="none"/>
+  <path d="M 1141.0 85.1 Q 1199.8 84.5 1258.9 83.5 Q 1267.8 84.9 1267.4 90.4 Q 1266.9 105.3 1265.9 121.1 Q 1267.5 127.8 1259.1 128.8 Q 1200.9 127.8 1138.9 127.6 Q 1133.0 127.0 1133.7 119.8 Q 1134.1 106.5 1132.0 92.0 Q 1132.7 83.4 1141.1 83.0" fill="none" stroke="#059669" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="1.0"/>
+  <path d="M 1140.2 83.7 Q 1199.8 84.0 1259.4 83.5 Q 1267.9 83.0 1268.0 90.7 Q 1268.2 107.1 1265.9 121.7 Q 1265.9 128.7 1260.4 128.8 Q 1198.5 126.9 1141.0 126.8 Q 1133.1 126.7 1131.8 122.5 Q 1133.3 106.0 1133.8 89.8 Q 1132.1 84.3 1141.3 84.1" fill="none" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.52"/>
+  <text x="1200" y="111.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="13" font-weight="700" fill="#0f172a">Langfuse Trace</text>
+  <line x1="1200" y1="128.0" x2="1200" y2="458" stroke="#64748b" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M 108.0 162.0 Q 217.4 160.9 324.0 162.0" fill="none" stroke="#0369A1" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-0369A1)"/>
+  <rect x="87.0" y="139.4" width="259.5" height="20" rx="4" fill="#FFFDF7" stroke="#0369A1" stroke-width="1.15"/><text x="216.7" y="153.4" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0369A1">1. Multi-order / VIP dispute ticket</text>
+  <path d="M 324.0 202.0 Q 435.3 202.2 546.0 202.0" fill="none" stroke="#0D9488" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-0D9488)"/>
+  <rect x="277.8" y="180.1" width="314.7" height="20" rx="4" fill="#FFFDF7" stroke="#0D9488" stroke-width="1.15"/><text x="435.2" y="194.1" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#0D9488">2. TriageHandoff(intent, cust_id, order_id)</text>
+  <path d="M 546.0 242.0 Q 774.1 242.9 1002.0 242.0" fill="none" stroke="#B45309" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-B45309)"/>
+  <rect x="554.6" y="220.5" width="438.9" height="20" rx="4" fill="#FFFDF7" stroke="#B45309" stroke-width="1.15"/><text x="774.0" y="234.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#B45309">3. Read FastMCP: get_customer + get_order + get_return_policy</text>
+  <path d="M 546.0 282.0 Q 660.0 283.4 774.0 282.0" fill="none" stroke="#4F46E5" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-4F46E5)"/>
+  <rect x="468.2" y="260.7" width="383.7" height="20" rx="4" fill="#FFFDF7" stroke="#4F46E5" stroke-width="1.15"/><text x="660.0" y="274.7" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#4F46E5">4. EligibilityHandoff(eligible, refund_cents, clause)</text>
+  <path d="M 774.0 322.0 Q 886.8 320.5 1002.0 322.0" fill="none" stroke="#7C3AED" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-7C3AED)"/>
+  <rect x="723.1" y="299.3" width="328.5" height="20" rx="4" fill="#FFFDF7" stroke="#7C3AED" stroke-width="1.15"/><text x="887.4" y="313.3" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#7C3AED">5. Write FastMCP: issue_refund(key) -&gt; COMMIT</text>
+  <path d="M 1002.0 362.0 Q 886.9 361.9 774.0 362.0" fill="none" stroke="#DC2626" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-DC2626)"/>
+  <rect x="740.5" y="340.0" width="294.0" height="20" rx="4" fill="#FFFDF7" stroke="#DC2626" stroke-width="1.15"/><text x="887.5" y="354.0" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#DC2626">6. 15% Post-Commit Drop (HTTP 200 lost!)</text>
+  <path d="M 774.0 402.0 Q 888.3 400.9 1002.0 402.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#ex-arr-059669)"/>
+  <rect x="689.4" y="379.5" width="397.5" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="888.2" y="393.5" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">7. Retry -&gt; ON CONFLICT DO NOTHING -&gt; already_processed</text>
+  <path d="M 774.0 442.0 Q 987.3 441.3 1200.0 442.0" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#ex-arr-059669)"/>
+  <rect x="798.8" y="419.6" width="376.8" height="20" rx="4" fill="#FFFDF7" stroke="#059669" stroke-width="1.15"/><text x="987.2" y="433.6" text-anchor="middle" font-family="'Virgil', 'Segoe Print', 'Comic Sans MS', sans-serif" font-size="11.5" font-weight="700" fill="#059669">8. Langfuse session_id=ticket_id (40/40 acc, 0 dups)</text>
+</svg>

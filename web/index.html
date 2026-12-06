@@ -358,9 +358,9 @@
         <span class="eyebrow">Scoped 3-Agent Pipeline · FastMCP · PostgreSQL ON CONFLICT · Langfuse Telemetry</span>
         <span class="runtime-pill" id="health-pill"><span class="pulse-dot"></span>Connecting to AWS Lambda API...</span>
       </div>
-      <h1>Zero duplicate refunds in contact-center AI agents — proven live on AWS Bedrock.</h1>
+      <h1>Contact-center refund agents that never pay the same order twice.</h1>
       <p class="hero-sub">
-        <strong>AegisCRM</strong> is a production contact-center agentic architecture engineered for enterprise refund &amp; dispute automation (Deloitte US Customer Agentic AI Engineer reference design). Three strictly scoped agents communicate via validated <strong>Pydantic v2 handoffs</strong> (<span class="mono" style="font-size:0.86em;">TriageHandoff → EligibilityHandoff → Resolution</span>) across a <strong>FastMCP</strong> tool server backed by a 4-table <strong>PostgreSQL / SQLite</strong> ledger enforcing <span class="mono" style="font-size:0.86em;">INSERT ... ON CONFLICT (idempotency_key) DO NOTHING</span>, instrumented per ticket with <strong>Langfuse</strong> (<span class="mono" style="font-size:0.86em;">session_id = ticket_id</span>) and evaluated live across 40 scenarios on <strong>AWS Bedrock Claude Haiku 4.5</strong> under 15% post-commit response drops.
+        Splits refund handling across three least-privilege agents so intake never touches payment tools. Enforces database-level idempotency in PostgreSQL so retrying after a network timeout never issues a duplicate payout.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#workbench">Run Post-Commit Fault Sandbox</a>
@@ -404,17 +404,17 @@
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Failure Pattern: Single Monolithic Prompt</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Post-commit timeouts double-refund &amp; unrestricted tools leak risk</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without This System (Single Monolithic Prompt)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Double payouts on timeouts &amp; drifted multi-order math</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Forwarding raw multi-turn IVR/chat transcripts, customer profiles, and prose policy handbooks into a single prompt with all read/write tools exposed creates three structural failures: retrying <span class="mono" style="font-size:0.78rem;">issue_refund</span> after a post-commit gateway drop inserts duplicate financial rows, partial-window percentages (50% / 75% / 80%) and VIP/Enterprise waivers drift under transcript noise, and triage turns carry live payment write authority.
+            Suppose a VIP customer writes in about two orders — keeping one, returning a damaged second — and the payment gateway drops the HTTP 200 response 200ms after PostgreSQL commits the refund. A single prompt mixes up the two orders, misses partial-window rules, and pays the customer twice when its retry loop fires.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production Design: Scoped 3-Agent + Idempotent FastMCP</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Least-privilege tool scopes + database-enforced exactly-once refunds</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With This System (Scoped 3-Agent + FastMCP)</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Least-privilege tools &amp; exactly-once PostgreSQL commits</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Triage holds zero tools and compresses raw transcripts into a 4-field <span class="mono" style="font-size:0.78rem;">TriageHandoff</span>. Lookup holds strictly read-only FastMCP tools (<span class="mono" style="font-size:0.78rem;">get_customer</span>, <span class="mono" style="font-size:0.78rem;">get_order</span>, <span class="mono" style="font-size:0.78rem;">get_return_policy</span>) and emits a validated <span class="mono" style="font-size:0.78rem;">EligibilityHandoff</span>. Resolution receives only <span class="mono" style="font-size:0.78rem;">EligibilityHandoff</span> plus ticket/order IDs, executing <span class="mono" style="font-size:0.78rem;">issue_refund</span> with <span class="mono" style="font-size:0.78rem;">idempotency_key = f"{ticket_id}:{order_id}:refund"</span> and PostgreSQL <span class="mono" style="font-size:0.78rem;">ON CONFLICT (idempotency_key) DO NOTHING</span>.
+            <strong>Triage</strong> holds zero tools and distills the noisy thread into a 4-field handoff. <strong>Lookup</strong> uses read-only FastMCP tools to check ownership, tier waivers, and exact refund cents. <strong>Resolution</strong> runs write-only tools with a deterministic key — so retrying after a drop hits <span class="mono" style="font-size:0.76rem;">ON CONFLICT DO NOTHING</span> and returns <span class="mono" style="font-size:0.76rem;">already_processed</span>.
           </p>
         </div>
       </div>
@@ -422,83 +422,63 @@
 
     <!-- §01 FAILURE MODES -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Enterprise Contact-Center Use Case</div>
-      <h2>Why enterprise refund &amp; dispute automation breaks in production</h2>
+      <div class="section-kicker">01 · The Problem</div>
+      <h2>Three ways monolithic support agents fail in production</h2>
       <p class="section-intro">
-        Enterprise contact centers process tens of thousands of billing disputes daily across tiered accounts (Standard, VIP, Enterprise), multi-item orders, partial-refund windows, and strict compliance caps. When teams wire a single LLM prompt directly to CRM and payment APIs, three production failure modes block enterprise sign-off — and every layer of AegisCRM is engineered to eliminate them.
+        Contact centers process thousands of tiered refund disputes daily. Wiring one LLM prompt directly to CRM and payment APIs breaks in three concrete ways:
       </p>
       <div class="problem-grid">
         <div class="problem-card" style="border-top-color:var(--fail);">
           <div>
-            <span class="tag tag-fail">Failure 01 · Distributed Write Safety</span>
-            <h3>Post-Commit Timeouts Trigger Catastrophic Double Refunds</h3>
-            <p>
-              In distributed payment flows, the hardest failure is not a clean 500 error — it is a <strong>post-commit response drop</strong>: PostgreSQL commits <span class="mono" style="font-size:0.78rem;">issue_refund</span>, then an upstream proxy drops the HTTP 200 before the agent receives confirmation. Without a database-level <span class="mono" style="font-size:0.78rem;">UNIQUE(idempotency_key)</span> constraint and <span class="mono" style="font-size:0.78rem;">ON CONFLICT DO NOTHING</span>, the agent's retry loop commits a second financial payout for the exact same order.
-            </p>
+            <span class="tag tag-fail">Failure 01 · Double Payouts</span>
+            <h3>Post-Commit Timeouts Trigger Duplicate Refunds</h3>
+            <p>PostgreSQL commits <span class="mono" style="font-size:0.78rem;">issue_refund</span>, then an upstream proxy drops the response before the agent sees it. Without <span class="mono" style="font-size:0.78rem;">UNIQUE(idempotency_key)</span>, retrying commits a second refund.</p>
           </div>
-          <div class="problem-stat" id="prob-stat-1">Measured Live Impact: Loading live Claude Haiku 4.5 duplicate count...</div>
+          <div class="problem-stat" id="prob-stat-1">Live Bedrock (15% drops): 2 monolith duplicates → 0 duplicates (4/4 recovered)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn);">
           <div>
-            <span class="tag tag-warn">Failure 02 · Context Drift &amp; Multi-Order Math</span>
-            <h3>Monolithic Prompts Drift Across Multi-Order &amp; Partial-Window Rules</h3>
-            <p>
-              Dumping raw IVR/chat transcripts, multi-order histories, and policy prose into a single prompt causes silent compliance errors: refunding the working order instead of the defective item in a multi-order ticket, ignoring VIP 30-day final-sale waivers or Enterprise 90-day defective hardware clauses, or issuing 100% refunds instead of exact 50% / 75% / 80% partial-window amounts.
-            </p>
+            <span class="tag tag-warn">Failure 02 · Policy Drift</span>
+            <h3>Multi-Order &amp; Partial-Window Rules Break Under Noise</h3>
+            <p>When noisy chat transcripts sit beside prose handbooks, a single prompt refunds the working item, misses VIP waivers (25% accuracy), or fails partial windows (0% on 50%/75%/80% cases).</p>
           </div>
-          <div class="problem-stat" id="prob-stat-2">Measured Live Impact: Loading live Claude Haiku 4.5 accuracy delta...</div>
+          <div class="problem-stat" id="prob-stat-2">Live Bedrock (40 tickets): 65.0% Monolith → 100.0% Scoped (+35.0 pts)</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--accent);">
           <div>
-            <span class="tag tag-accent">Failure 03 · Least-Privilege Security</span>
-            <h3>Triage &amp; Lookup Agents Must Never Hold Financial Write Tools</h3>
-            <p>
-              Giving untrusted-input triage or read-only lookup turns access to <span class="mono" style="font-size:0.78rem;">issue_refund</span> violates financial least-privilege controls. A single prompt injection or unverified order reference can trigger irreversible payouts before account ownership, return eligibility, and tier approval caps are verified.
-            </p>
+            <span class="tag tag-accent">Failure 03 · Over-Privileged Tools</span>
+            <h3>Intake Prompts Should Never Hold Payment Write Access</h3>
+            <p>Exposing <span class="mono" style="font-size:0.78rem;">issue_refund</span> during untrusted customer intake lets a prompt injection or unverified order ID trigger money movement before policy caps are checked.</p>
           </div>
-          <div class="problem-stat">Enforced Fix: ScopedToolExecutor raises ToolScopeViolationError on any cross-role tool call</div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:1.35rem;border-top:5px solid var(--accent);">
-        <span class="tag tag-accent" style="margin-bottom:0.5rem;">End-to-End Request Walkthrough · Deloitte Customer Agentic AI Reference Pattern</span>
-        <h3 style="font-size:1.08rem;font-weight:800;margin-bottom:0.55rem;">How a single high-risk dispute moves safely from intake to committed ledger</h3>
-        <div class="grid-3" style="margin-top:0.6rem;">
-          <div class="adr-box">
-            <strong style="color:var(--accent);">Step 1 · Intake Compression (Triage)</strong>
-            Customer writes in referencing two orders (one working, one defective) or an out-of-window VIP claim wrapped in noisy IVR chatter. <strong>Triage Agent</strong> (zero CRM tools) extracts a compact 4-field Pydantic <span class="mono">TriageHandoff</span> so downstream agents never reason over raw transcripts.
-          </div>
-          <div class="adr-box">
-            <strong style="color:var(--violet);">Step 2 · Grounded Verification (Lookup)</strong>
-            <strong>Lookup Agent</strong> holds strictly read-only FastMCP tools (<span class="mono">get_customer</span>, <span class="mono">get_order</span>, <span class="mono">get_return_policy</span>). It verifies order ownership, applies exact tier windows, partial percentages, and auto-refund caps, and emits a validated <span class="mono">EligibilityHandoff</span> with exact integer <span class="mono">refund_cents</span>.
-          </div>
-          <div class="adr-box">
-            <strong style="color:var(--pass);">Step 3 · Idempotent Execution (Resolution)</strong>
-            <strong>Resolution Agent</strong> receives only <span class="mono">EligibilityHandoff</span> plus ticket/order IDs and holds write-only FastMCP tools (<span class="mono">issue_refund</span>, <span class="mono">escalate_ticket</span>). If a post-commit timeout drops the HTTP response, retrying hits PostgreSQL <span class="mono">ON CONFLICT (idempotency_key) DO NOTHING</span> and returns <span class="mono">already_processed</span> — 0 duplicate payouts.
-          </div>
+          <div class="problem-stat">Enforced Fix: ScopedToolExecutor raises ToolScopeViolationError on cross-role calls</div>
         </div>
       </div>
     </section>
 
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
-      <div class="section-kicker">02 · Architecture &amp; Data Contracts</div>
-      <h2>4-Table PostgreSQL Ledger, FastMCP Tool Isolation &amp; Langfuse Tracing</h2>
+      <div class="section-kicker">02 · Architecture</div>
+      <h2>System Topology &amp; Post-Commit Fault-Recovery Sequence</h2>
       <p class="section-intro">
-        Agents never generate raw SQL. Every read and write flows through five typed <strong>FastMCP</strong> tools backed by <span class="mono">sql/schema.sql</span> (`customers`, `orders`, `tickets`, `refunds`) with PostgreSQL (<span class="mono">psycopg</span>) and SQLite parity, and every hop is grouped in <strong>Langfuse</strong> under <span class="mono">session_id = ticket_id</span>.
+        Switch between the <strong>System &amp; Data-Flow</strong> blueprint and the <strong>Execution &amp; Failure-Recovery Sequence</strong> showing how a 15% post-commit response drop recovers safely through <span class="mono">ON CONFLICT DO NOTHING</span>.
       </p>
 
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">System Topology Blueprint (./architecture.svg)</span>
-        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm mono" id="zoom-100" onclick="setArchZoom(1.0)">100%</button>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-active btn-sm" id="diag-tab-arch" onclick="setArchDiagram('arch')">1. System &amp; Data-Flow</button>
+          <button class="btn btn-secondary btn-sm" id="diag-tab-seq" onclick="setArchDiagram('seq')">2. Execution &amp; Failure-Recovery Sequence</button>
+        </div>
+        <div style="display:flex;gap:0.42rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-active btn-sm mono" id="zoom-100" onclick="setArchZoom(1.0)">100%</button>
           <button class="btn btn-secondary btn-sm mono" id="zoom-125" onclick="setArchZoom(1.25)">125%</button>
-          <a class="btn btn-primary btn-sm" href="./architecture.svg" download="crm-multiagent-architecture.svg">Download SVG</a>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">ARCHITECTURE.md ↗</a>
+          <button class="btn btn-secondary btn-sm mono" id="zoom-150" onclick="setArchZoom(1.5)">150%</button>
+          <span class="tag tag-accent" id="arch-pct">100%</span>
+          <a class="btn btn-secondary btn-sm" id="arch-dl-svg" href="./architecture.svg" download="crm-multiagent-architecture.svg">Download SVG</a>
+          <a class="btn btn-primary btn-sm" id="arch-gh-ex" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/docs/architecture.excalidraw" target="_blank" rel="noopener">.excalidraw ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
-        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="CRM Multi-Agent Ops Scoped 3-Agent FastMCP and Idempotent PostgreSQL Architecture Diagram" />
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="AegisCRM Excalidraw Scoped 3-Agent FastMCP and Idempotent PostgreSQL Architecture Diagram" />
       </div>
 
       <div style="margin-top:1.5rem;">
@@ -836,8 +816,11 @@ ROLE_ALLOWED_TOOLS = {
       <div class="section-kicker">06 · Live AWS Bedrock Evaluation</div>
       <h2>40-Scenario Fault-Injected Benchmark on Claude Haiku 4.5</h2>
       <p class="section-intro" id="bench-intro">
-        Every metric below is loaded live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) — executed live against <strong>Claude Haiku 4.5</strong> on AWS Bedrock across all 40 contact-center scenarios in <span class="mono">data/tickets_40.jsonl</span> with <strong>15% post-commit <span class="mono">issue_refund</span> response drops</strong>. Full raw traces are archived in <span class="mono">benchmarks/live_bedrock_40tickets.jsonl</span>.
+        All 40 contact-center tickets ran live on <strong>AWS Bedrock (Claude Haiku 4.5)</strong> with <strong>15% of committed refund responses deliberately dropped</strong> after PostgreSQL commit.
       </p>
+      <div class="callout-guide" style="margin-bottom:1rem;">
+        <strong>Engineering Takeaway:</strong> Splitting reasoning across 3 scoped agents raised live accuracy from <strong>65.0% to 100.0%</strong> (fixing 0% monolith accuracy on partial-window refunds and 25% on VIP waivers) and eliminated both duplicate refunds. The real trade-off is latency and token overhead: p95 latency rose from <strong>2.92s to 6.32s</strong> and cost per resolved ticket rose by <strong>+$0.0018</strong> — a clear win for async financial operations where a single duplicate payout costs hundreds of dollars.
+      </div>
       <p class="mono" style="font-size:0.68rem;color:var(--ink-muted);margin:-0.75rem 0 1.2rem;">
         Methodology footnote: AWS Bedrock Runtime (<span id="bench-model-footnote">us-west-2 · Claude Haiku 4.5</span>) · temperature=0.0 · seed=2026 · 15% deterministic post-commit response drop on committed issue_refund writes.
       </p>
@@ -994,11 +977,45 @@ ROLE_ALLOWED_TOOLS = {
       document.getElementById("theme-btn").textContent = nxt === "light" ? "Dark Mode" : "Light Mode";
     }
 
+    const ARCH_DIAGRAMS = {
+      arch: {
+        svg: "./architecture.svg",
+        dl: "crm-multiagent-architecture.svg",
+        gh: "https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/docs/architecture.excalidraw",
+        alt: "AegisCRM — System & Data-Flow Excalidraw Diagram"
+      },
+      seq: {
+        svg: "./sequence_diagram.svg",
+        dl: "crm-multiagent-sequence.svg",
+        gh: "https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/docs/sequence_diagram.excalidraw",
+        alt: "AegisCRM — Scoped Handoffs & Post-Commit Idempotent Retry Sequence Excalidraw Diagram"
+      }
+    };
+
+    function setArchDiagram(key) {
+      const cfg = ARCH_DIAGRAMS[key] || ARCH_DIAGRAMS.arch;
+      const img = document.getElementById("arch-img");
+      img.src = cfg.svg;
+      img.alt = cfg.alt;
+      document.getElementById("arch-dl-svg").href = cfg.svg;
+      document.getElementById("arch-dl-svg").setAttribute("download", cfg.dl);
+      document.getElementById("arch-gh-ex").href = cfg.gh;
+      ["arch", "seq"].forEach(k => {
+        const b = document.getElementById("diag-tab-" + k);
+        if (b) b.className = (k === key ? "btn btn-active btn-sm" : "btn btn-secondary btn-sm");
+      });
+      setArchZoom(1.0);
+    }
+
     function setArchZoom(scale) {
       STATE.archZoom = scale;
       document.getElementById("arch-img").style.transform = "scale(" + scale + ")";
       document.getElementById("zoom-100").className = "btn btn-sm mono " + (scale === 1.0 ? "btn-active" : "btn-secondary");
       document.getElementById("zoom-125").className = "btn btn-sm mono " + (scale === 1.25 ? "btn-active" : "btn-secondary");
+      const z150 = document.getElementById("zoom-150");
+      if (z150) z150.className = "btn btn-sm mono " + (scale === 1.5 ? "btn-active" : "btn-secondary");
+      const pct = document.getElementById("arch-pct");
+      if (pct) pct.textContent = Math.round(scale * 100) + "%";
     }
 
     function setDropRate(rate) {
