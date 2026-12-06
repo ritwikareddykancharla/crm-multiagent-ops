@@ -1,698 +1,668 @@
-"""Simulated CRM, Orders, Policies, and Idempotency Ledger store (SQLite / Postgres-compatible).
+"""Contact-center relational store supporting PostgreSQL (psycopg) and SQLite parity.
 
-Provides deterministic seed data for 18+ customers across Standard, VIP, and Enterprise tiers,
-30+ multi-category orders, tier-specific return policy tables, and strict UNIQUE-constrained
-idempotency & financial action ledgers so retries can never double-issue refunds or credits.
+Executes the 4-table DDL in ``sql/schema.sql`` (`customers`, `orders`, `tickets`, `refunds`)
+with a database-level ``UNIQUE`` constraint on ``refunds.idempotency_key`` and identical
+``INSERT INTO refunds (...) VALUES (...) ON CONFLICT (idempotency_key) DO NOTHING``
+semantics across PostgreSQL and SQLite.
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
 import os
 import sqlite3
 import threading
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:  # pragma: no cover - optional in SQLite-only Lambda environments
+    psycopg = None  # type: ignore[assignment]
+    dict_row = None  # type: ignore[assignment]
+
+SCHEMA_PATH = Path(__file__).resolve().parents[2] / "sql" / "schema.sql"
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-SEED_POLICIES: List[Dict[str, Any]] = [
-    {
+def build_refund_idempotency_key(ticket_id: str, order_id: str) -> str:
+    """Deterministic idempotency key for refund writes: ``{ticket_id}:{order_id}:refund``."""
+    return f"{ticket_id.strip()}:{order_id.strip()}:refund"
+
+
+NON_RETURNABLE_ALL_TIERS = ("digital_license", "perishable")
+
+TIER_POLICIES: Dict[str, Dict[str, Any]] = {
+    "Standard": {
         "tier": "Standard",
-        "standard_window_days": 30,
-        "extended_exception_days": 30,
-        "auto_refund_cap_usd": 250.0,
-        "max_goodwill_credit_usd": 25.0,
-        "restocking_fee_waived": 0,
-        "final_sale_exception_allowed": 0,
+        "full_refund_window_days": 30,
+        "partial_refund_window_days": 45,
+        "partial_refund_pct": 50,
+        "auto_refund_cap_cents": 25_000,
+        "final_sale_allowed": False,
+        "final_sale_window_days": 0,
+        "defective_extended_full_days": 30,
         "escalation_sla_minutes": 240,
+        "non_returnable_categories": ["final_sale", "digital_license", "perishable"],
     },
-    {
+    "VIP": {
         "tier": "VIP",
-        "standard_window_days": 45,
-        "extended_exception_days": 60,
-        "auto_refund_cap_usd": 750.0,
-        "max_goodwill_credit_usd": 75.0,
-        "restocking_fee_waived": 1,
-        "final_sale_exception_allowed": 1,
+        "full_refund_window_days": 45,
+        "partial_refund_window_days": 60,
+        "partial_refund_pct": 75,
+        "auto_refund_cap_cents": 75_000,
+        "final_sale_allowed": True,
+        "final_sale_window_days": 30,
+        "defective_extended_full_days": 45,
         "escalation_sla_minutes": 60,
+        "non_returnable_categories": ["digital_license", "perishable"],
     },
-    {
+    "Enterprise": {
         "tier": "Enterprise",
-        "standard_window_days": 60,
-        "extended_exception_days": 90,
-        "auto_refund_cap_usd": 1500.0,
-        "max_goodwill_credit_usd": 150.0,
-        "restocking_fee_waived": 1,
-        "final_sale_exception_allowed": 1,
+        "full_refund_window_days": 60,
+        "partial_refund_window_days": 90,
+        "partial_refund_pct": 80,
+        "auto_refund_cap_cents": 150_000,
+        "final_sale_allowed": True,
+        "final_sale_window_days": 45,
+        "defective_extended_full_days": 90,
         "escalation_sla_minutes": 15,
+        "non_returnable_categories": ["digital_license", "perishable"],
     },
-]
+}
 
 SEED_CUSTOMERS: List[Dict[str, Any]] = [
-    {"customer_id": "CUST-1001", "name": "Elena Rostova", "email": "elena.rostova@acmecloud.io", "tier": "Enterprise", "lifetime_value": 48200.0, "open_disputes": 0, "account_age_days": 940, "sla_hours": 1, "notes": "Strategic Fortune-500 hardware buyer"},
-    {"customer_id": "CUST-1002", "name": "Marcus Vance", "email": "mvance@veridian.co", "tier": "VIP", "lifetime_value": 12450.0, "open_disputes": 0, "account_age_days": 610, "sla_hours": 2, "notes": "Top-5% repeat buyer, zero fraud flags"},
-    {"customer_id": "CUST-1003", "name": "Priya Nair", "email": "priya.nair@gmail.com", "tier": "Standard", "lifetime_value": 640.0, "open_disputes": 0, "account_age_days": 180, "sla_hours": 12, "notes": "Standard retail consumer"},
-    {"customer_id": "CUST-1004", "name": "Devon Brooks", "email": "dbrooks@northstar.dev", "tier": "VIP", "lifetime_value": 9800.0, "open_disputes": 1, "account_age_days": 520, "sla_hours": 2, "notes": "Prior shipping delay noted"},
-    {"customer_id": "CUST-1005", "name": "Hannah Lindqvist", "email": "hannah@nordicbiotech.se", "tier": "Enterprise", "lifetime_value": 84500.0, "open_disputes": 0, "account_age_days": 1240, "sla_hours": 1, "notes": "Global MSA contract with dedicated TAM"},
-    {"customer_id": "CUST-1006", "name": "Carlos Mendez", "email": "cmendez@outlook.com", "tier": "Standard", "lifetime_value": 310.0, "open_disputes": 0, "account_age_days": 95, "sla_hours": 24, "notes": "First-time electronics purchaser"},
-    {"customer_id": "CUST-1007", "name": "Aisha Patel", "email": "aisha.patel@meridianfin.com", "tier": "VIP", "lifetime_value": 15900.0, "open_disputes": 0, "account_age_days": 780, "sla_hours": 2, "notes": "Loyalty Platinum member"},
-    {"customer_id": "CUST-1008", "name": "Liam O'Connor", "email": "liam.oconnor@mail.io", "tier": "Standard", "lifetime_value": 890.0, "open_disputes": 1, "account_age_days": 245, "sla_hours": 12, "notes": "Frequent apparel shopper"},
-    {"customer_id": "CUST-1009", "name": "Sophia Chen", "email": "schen@quantumdynamics.ai", "tier": "Enterprise", "lifetime_value": 112000.0, "open_disputes": 0, "account_age_days": 1410, "sla_hours": 1, "notes": "Annual enterprise fleet procurement"},
-    {"customer_id": "CUST-1010", "name": "Jordan Taylor", "email": "jtaylor@proton.me", "tier": "Standard", "lifetime_value": 420.0, "open_disputes": 0, "account_age_days": 115, "sla_hours": 24, "notes": "Standard account"},
-    {"customer_id": "CUST-1011", "name": "Mei-Ling Zhou", "email": "mzhou@apexmed.org", "tier": "VIP", "lifetime_value": 18200.0, "open_disputes": 0, "account_age_days": 860, "sla_hours": 2, "notes": "High-CSAT VIP healthcare buyer"},
-    {"customer_id": "CUST-1012", "name": "Noah Goldstein", "email": "noah.g@fastmail.com", "tier": "Standard", "lifetime_value": 1150.0, "open_disputes": 0, "account_age_days": 340, "sla_hours": 12, "notes": "Multi-order consumer"},
-    {"customer_id": "CUST-1013", "name": "Amara Okafor", "email": "amara@kestrelenergy.com", "tier": "Enterprise", "lifetime_value": 63400.0, "open_disputes": 1, "account_age_days": 1020, "sla_hours": 1, "notes": "Enterprise workstation renewal account"},
-    {"customer_id": "CUST-1014", "name": "Lucas Bernard", "email": "lbernard@gmail.com", "tier": "Standard", "lifetime_value": 510.0, "open_disputes": 0, "account_age_days": 130, "sla_hours": 24, "notes": "Standard account"},
-    {"customer_id": "CUST-1015", "name": "Rachel Kim", "email": "rkim@cobaltventures.io", "tier": "VIP", "lifetime_value": 14100.0, "open_disputes": 0, "account_age_days": 710, "sla_hours": 2, "notes": "VIP early adopter"},
-    {"customer_id": "CUST-1016", "name": "Ethan Wright", "email": "ewright@yahoo.com", "tier": "Standard", "lifetime_value": 275.0, "open_disputes": 0, "account_age_days": 60, "sla_hours": 24, "notes": "New consumer account"},
-    {"customer_id": "CUST-1017", "name": "Nadia Al-Mansoor", "email": "nadia@solarisgrid.io", "tier": "Enterprise", "lifetime_value": 95000.0, "open_disputes": 0, "account_age_days": 1150, "sla_hours": 1, "notes": "Enterprise priority SLA"},
-    {"customer_id": "CUST-1018", "name": "Victor Morales", "email": "vmorales@mail.com", "tier": "VIP", "lifetime_value": 11300.0, "open_disputes": 0, "account_age_days": 590, "sla_hours": 2, "notes": "VIP member"},
+    {"customer_id": "CUST-1001", "name": "Elena Rostova", "email": "elena.rostova@acmecloud.io", "tier": "Enterprise", "lifetime_value_cents": 4_820_000, "open_disputes": 0, "account_age_days": 940, "sla_hours": 1, "notes": "Fortune-500 hardware procurement account"},
+    {"customer_id": "CUST-1002", "name": "Marcus Vance", "email": "mvance@veridian.co", "tier": "VIP", "lifetime_value_cents": 1_245_000, "open_disputes": 0, "account_age_days": 610, "sla_hours": 2, "notes": "Top-5% repeat buyer, clean history"},
+    {"customer_id": "CUST-1003", "name": "Priya Nair", "email": "priya.nair@gmail.com", "tier": "Standard", "lifetime_value_cents": 64_000, "open_disputes": 0, "account_age_days": 180, "sla_hours": 12, "notes": "Standard retail consumer"},
+    {"customer_id": "CUST-1004", "name": "Devon Brooks", "email": "dbrooks@northstar.dev", "tier": "VIP", "lifetime_value_cents": 980_000, "open_disputes": 1, "account_age_days": 520, "sla_hours": 2, "notes": "Repeat hardware buyer"},
+    {"customer_id": "CUST-1005", "name": "Hannah Lindqvist", "email": "hannah@nordicbiotech.se", "tier": "Enterprise", "lifetime_value_cents": 8_450_000, "open_disputes": 0, "account_age_days": 1240, "sla_hours": 1, "notes": "Global MSA contract with dedicated TAM"},
+    {"customer_id": "CUST-1006", "name": "Carlos Mendez", "email": "cmendez@outlook.com", "tier": "Standard", "lifetime_value_cents": 31_000, "open_disputes": 0, "account_age_days": 95, "sla_hours": 24, "notes": "Standard electronics customer"},
+    {"customer_id": "CUST-1007", "name": "Aisha Patel", "email": "aisha.patel@meridianfin.com", "tier": "VIP", "lifetime_value_cents": 1_590_000, "open_disputes": 0, "account_age_days": 780, "sla_hours": 2, "notes": "Platinum loyalty account"},
+    {"customer_id": "CUST-1008", "name": "Liam O'Connor", "email": "liam.oconnor@mail.io", "tier": "Standard", "lifetime_value_cents": 89_000, "open_disputes": 1, "account_age_days": 245, "sla_hours": 12, "notes": "Multi-order apparel buyer"},
+    {"customer_id": "CUST-1009", "name": "Sophia Chen", "email": "schen@quantumdynamics.ai", "tier": "Enterprise", "lifetime_value_cents": 11_200_000, "open_disputes": 0, "account_age_days": 1410, "sla_hours": 1, "notes": "Annual enterprise fleet procurement"},
+    {"customer_id": "CUST-1010", "name": "Jordan Taylor", "email": "jtaylor@proton.me", "tier": "Standard", "lifetime_value_cents": 42_000, "open_disputes": 0, "account_age_days": 115, "sla_hours": 24, "notes": "Standard retail account"},
+    {"customer_id": "CUST-1011", "name": "Mei-Ling Zhou", "email": "mzhou@apexmed.org", "tier": "VIP", "lifetime_value_cents": 1_820_000, "open_disputes": 0, "account_age_days": 860, "sla_hours": 2, "notes": "VIP healthcare buyer"},
+    {"customer_id": "CUST-1012", "name": "Noah Goldstein", "email": "noah.g@fastmail.com", "tier": "Standard", "lifetime_value_cents": 115_000, "open_disputes": 0, "account_age_days": 340, "sla_hours": 12, "notes": "Multi-order consumer"},
+    {"customer_id": "CUST-1013", "name": "Amara Okafor", "email": "amara@kestrelenergy.com", "tier": "Enterprise", "lifetime_value_cents": 6_340_000, "open_disputes": 1, "account_age_days": 1020, "sla_hours": 1, "notes": "Enterprise workstation renewal account"},
+    {"customer_id": "CUST-1014", "name": "Lucas Bernard", "email": "lbernard@gmail.com", "tier": "Standard", "lifetime_value_cents": 51_000, "open_disputes": 0, "account_age_days": 130, "sla_hours": 24, "notes": "Standard retail account"},
+    {"customer_id": "CUST-1015", "name": "Rachel Kim", "email": "rkim@cobaltventures.io", "tier": "VIP", "lifetime_value_cents": 1_410_000, "open_disputes": 0, "account_age_days": 710, "sla_hours": 2, "notes": "VIP commercial buyer"},
+    {"customer_id": "CUST-1016", "name": "Ethan Wright", "email": "ewright@yahoo.com", "tier": "Standard", "lifetime_value_cents": 27_500, "open_disputes": 0, "account_age_days": 60, "sla_hours": 24, "notes": "New consumer account"},
+    {"customer_id": "CUST-1017", "name": "Nadia Al-Mansoor", "email": "nadia@solarisgrid.io", "tier": "Enterprise", "lifetime_value_cents": 9_500_000, "open_disputes": 0, "account_age_days": 1150, "sla_hours": 1, "notes": "Enterprise priority SLA"},
+    {"customer_id": "CUST-1018", "name": "Victor Morales", "email": "vmorales@mail.com", "tier": "VIP", "lifetime_value_cents": 1_130_000, "open_disputes": 0, "account_age_days": 590, "sla_hours": 2, "notes": "VIP member"},
 ]
 
 SEED_ORDERS: List[Dict[str, Any]] = [
-    # Standard refund eligibility orders
-    {"order_id": "ORD-8801", "customer_id": "CUST-1003", "item_name": "Noise-Canceling Studio Headset", "category": "electronics", "amount_usd": 189.0, "days_since_delivery": 11, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-8802", "customer_id": "CUST-1006", "item_name": "Mechanical Low-Profile Keyboard", "category": "electronics", "amount_usd": 145.0, "days_since_delivery": 44, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-8803", "customer_id": "CUST-1008", "item_name": "Merino Travel Blazer", "category": "apparel", "amount_usd": 210.0, "days_since_delivery": 18, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-8804", "customer_id": "CUST-1010", "item_name": "Clearance Winter Parka", "category": "final_sale", "amount_usd": 129.0, "days_since_delivery": 9, "status": "delivered", "warranty_active": 0, "tracking_carrier": "USPS"},
-    {"order_id": "ORD-8805", "customer_id": "CUST-1012", "item_name": "USB-C Thunderbolt 4 Dock", "category": "electronics", "amount_usd": 240.0, "days_since_delivery": 22, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-8806", "customer_id": "CUST-1014", "item_name": "4K UltraWide Creator Monitor", "category": "electronics", "amount_usd": 620.0, "days_since_delivery": 8, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-8807", "customer_id": "CUST-1016", "item_name": "Portable SSD 2TB", "category": "electronics", "amount_usd": 175.0, "days_since_delivery": 5, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-8808", "customer_id": "CUST-1003", "item_name": "Ergonomic Vertical Mouse", "category": "electronics", "amount_usd": 85.0, "days_since_delivery": 3, "status": "in_transit", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-8809", "customer_id": "CUST-1010", "item_name": "Smart Desk Lamp Pro", "category": "electronics", "amount_usd": 98.0, "days_since_delivery": 14, "status": "refunded", "warranty_active": 1, "tracking_carrier": "USPS"},
-    {"order_id": "ORD-8810", "customer_id": "CUST-1014", "item_name": "Wireless Travel Charger", "category": "electronics", "amount_usd": 64.0, "days_since_delivery": 28, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
-    # VIP & Enterprise policy exception orders
-    {"order_id": "ORD-9101", "customer_id": "CUST-1002", "item_name": "Executive Leather Weekender", "category": "final_sale", "amount_usd": 340.0, "days_since_delivery": 21, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-9102", "customer_id": "CUST-1007", "item_name": "Pro ANC Earbuds Gen 3", "category": "electronics", "amount_usd": 295.0, "days_since_delivery": 54, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-9103", "customer_id": "CUST-1001", "item_name": "Enterprise Edge Gateway X4", "category": "enterprise_hw", "amount_usd": 1280.0, "days_since_delivery": 78, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-9104", "customer_id": "CUST-1011", "item_name": "Surgical-Grade Tablet Mount", "category": "electronics", "amount_usd": 420.0, "days_since_delivery": 58, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-9105", "customer_id": "CUST-1005", "item_name": "Rackmount Fiber Switch 24P", "category": "enterprise_hw", "amount_usd": 2450.0, "days_since_delivery": 42, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-9106", "customer_id": "CUST-1015", "item_name": "Carbon Travel Tripod (Final Sale)", "category": "final_sale", "amount_usd": 265.0, "days_since_delivery": 19, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-9107", "customer_id": "CUST-1018", "item_name": "Studio Condenser Mic Kit", "category": "electronics", "amount_usd": 490.0, "days_since_delivery": 72, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-9108", "customer_id": "CUST-1009", "item_name": "AI Telemetry Sensor Array", "category": "enterprise_hw", "amount_usd": 1150.0, "days_since_delivery": 82, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    # Multi-order dispute sets (same customer has multiple orders!)
-    {"order_id": "ORD-7201", "customer_id": "CUST-1012", "item_name": "Dual Monitor Arm", "category": "electronics", "amount_usd": 115.0, "days_since_delivery": 12, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-7202", "customer_id": "CUST-1012", "item_name": "Acoustic Desk Panels", "category": "apparel", "amount_usd": 160.0, "days_since_delivery": 9, "status": "partially_delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-7203", "customer_id": "CUST-1004", "item_name": "Developer Docking Hub", "category": "electronics", "amount_usd": 310.0, "days_since_delivery": 15, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-7204", "customer_id": "CUST-1004", "item_name": "4K Webcam Pro", "category": "electronics", "amount_usd": 225.0, "days_since_delivery": 16, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-7205", "customer_id": "CUST-1013", "item_name": "Workstation GPU Riser Kit", "category": "enterprise_hw", "amount_usd": 890.0, "days_since_delivery": 25, "status": "delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-7206", "customer_id": "CUST-1013", "item_name": "Redundant PSU Module 1600W", "category": "enterprise_hw", "amount_usd": 640.0, "days_since_delivery": 25, "status": "partially_delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-7207", "customer_id": "CUST-1008", "item_name": "Waterproof Commuter Pack", "category": "apparel", "amount_usd": 175.0, "days_since_delivery": 48, "status": "delivered", "warranty_active": 0, "tracking_carrier": "USPS"},
-    {"order_id": "ORD-7208", "customer_id": "CUST-1008", "item_name": "Thermal Tech Hoodie", "category": "apparel", "amount_usd": 120.0, "days_since_delivery": 7, "status": "defective_reported", "warranty_active": 0, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-7209", "customer_id": "CUST-1017", "item_name": "Industrial IoT Gateway", "category": "enterprise_hw", "amount_usd": 1390.0, "days_since_delivery": 18, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-7210", "customer_id": "CUST-1017", "item_name": "DIN Rail Power Supply", "category": "enterprise_hw", "amount_usd": 290.0, "days_since_delivery": 18, "status": "delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
-    # Angry / escalation & chaos orders
-    {"order_id": "ORD-9501", "customer_id": "CUST-1005", "item_name": "Core Datacenter Transceiver Pack", "category": "enterprise_hw", "amount_usd": 3800.0, "days_since_delivery": 10, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-9502", "customer_id": "CUST-1004", "item_name": "Smart Ergonomic Standing Desk", "category": "electronics", "amount_usd": 680.0, "days_since_delivery": 14, "status": "partially_delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-9503", "customer_id": "CUST-1006", "item_name": "Bluetooth Conference Speaker", "category": "electronics", "amount_usd": 195.0, "days_since_delivery": 6, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "UPS"},
-    {"order_id": "ORD-9504", "customer_id": "CUST-1002", "item_name": "Titanium Travel Watch", "category": "electronics", "amount_usd": 520.0, "days_since_delivery": 12, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
-    {"order_id": "ORD-9505", "customer_id": "CUST-1009", "item_name": "GPU Inference Node Chassis", "category": "enterprise_hw", "amount_usd": 1450.0, "days_since_delivery": 20, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
-    {"order_id": "ORD-9506", "customer_id": "CUST-1015", "item_name": "OLED Portable Reference Display", "category": "electronics", "amount_usd": 590.0, "days_since_delivery": 9, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    # --- Standard & Partial Refund Window Orders ---
+    {"order_id": "ORD-8801", "customer_id": "CUST-1003", "item_name": "Noise-Canceling Studio Headset", "category": "electronics", "amount_cents": 18_000, "days_since_delivery": 11, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-8802", "customer_id": "CUST-1006", "item_name": "Mechanical Low-Profile Keyboard", "category": "electronics", "amount_cents": 16_000, "days_since_delivery": 38, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-8803", "customer_id": "CUST-1008", "item_name": "Merino Travel Blazer", "category": "apparel", "amount_cents": 22_000, "days_since_delivery": 40, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-8804", "customer_id": "CUST-1010", "item_name": "Clearance Winter Parka", "category": "final_sale", "amount_cents": 12_900, "days_since_delivery": 9, "status": "delivered", "warranty_active": 0, "tracking_carrier": "USPS"},
+    {"order_id": "ORD-8805", "customer_id": "CUST-1012", "item_name": "USB-C Thunderbolt 4 Dock", "category": "electronics", "amount_cents": 24_000, "days_since_delivery": 22, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-8806", "customer_id": "CUST-1014", "item_name": "4K UltraWide Creator Monitor", "category": "electronics", "amount_cents": 62_000, "days_since_delivery": 8, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-8807", "customer_id": "CUST-1016", "item_name": "Portable SSD 2TB", "category": "electronics", "amount_cents": 20_000, "days_since_delivery": 34, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-8808", "customer_id": "CUST-1003", "item_name": "Ergonomic Vertical Mouse", "category": "electronics", "amount_cents": 8_500, "days_since_delivery": 3, "status": "in_transit", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-8809", "customer_id": "CUST-1010", "item_name": "Smart Desk Lamp Pro", "category": "electronics", "amount_cents": 9_800, "days_since_delivery": 14, "status": "refunded", "warranty_active": 1, "tracking_carrier": "USPS"},
+    {"order_id": "ORD-8810", "customer_id": "CUST-1014", "item_name": "Wireless Travel Charger", "category": "electronics", "amount_cents": 6_400, "days_since_delivery": 52, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    # --- Non-Returnable Categories ---
+    {"order_id": "ORD-8811", "customer_id": "CUST-1006", "item_name": "Pro CAD Annual License Key", "category": "digital_license", "amount_cents": 19_900, "days_since_delivery": 4, "status": "delivered", "warranty_active": 0, "tracking_carrier": "Digital"},
+    {"order_id": "ORD-8812", "customer_id": "CUST-1002", "item_name": "Cloud Analytics Seat Pack", "category": "digital_license", "amount_cents": 35_000, "days_since_delivery": 6, "status": "delivered", "warranty_active": 0, "tracking_carrier": "Digital"},
+    {"order_id": "ORD-8813", "customer_id": "CUST-1016", "item_name": "Cold-Chain Espresso Roast Subscription", "category": "perishable", "amount_cents": 7_800, "days_since_delivery": 3, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-8814", "customer_id": "CUST-1005", "item_name": "Biotech Lab Reagent Kit", "category": "perishable", "amount_cents": 48_000, "days_since_delivery": 5, "status": "delivered", "warranty_active": 0, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-8815", "customer_id": "CUST-1015", "item_name": "Archive Leather Briefcase (Final Sale)", "category": "final_sale", "amount_cents": 32_000, "days_since_delivery": 39, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    # --- VIP & Enterprise Tier Exceptions + Partial Windows ---
+    {"order_id": "ORD-9101", "customer_id": "CUST-1002", "item_name": "Executive Leather Weekender", "category": "final_sale", "amount_cents": 34_000, "days_since_delivery": 21, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-9102", "customer_id": "CUST-1007", "item_name": "Pro ANC Earbuds Gen 3", "category": "electronics", "amount_cents": 28_000, "days_since_delivery": 54, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-9103", "customer_id": "CUST-1001", "item_name": "Enterprise Edge Gateway X4", "category": "enterprise_hw", "amount_cents": 128_000, "days_since_delivery": 78, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-9104", "customer_id": "CUST-1011", "item_name": "Surgical-Grade Tablet Mount", "category": "electronics", "amount_cents": 40_000, "days_since_delivery": 56, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-9105", "customer_id": "CUST-1005", "item_name": "Rackmount Fiber Switch 24P", "category": "enterprise_hw", "amount_cents": 245_000, "days_since_delivery": 42, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-9106", "customer_id": "CUST-1015", "item_name": "Carbon Travel Tripod (Final Sale)", "category": "final_sale", "amount_cents": 26_500, "days_since_delivery": 19, "status": "delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-9107", "customer_id": "CUST-1018", "item_name": "Studio Condenser Mic Kit", "category": "electronics", "amount_cents": 49_000, "days_since_delivery": 72, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-9108", "customer_id": "CUST-1009", "item_name": "AI Telemetry Sensor Array", "category": "enterprise_hw", "amount_cents": 115_000, "days_since_delivery": 82, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-9109", "customer_id": "CUST-1007", "item_name": "Ultrawide Docking Hub", "category": "electronics", "amount_cents": 38_000, "days_since_delivery": 39, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-9110", "customer_id": "CUST-1001", "item_name": "Enterprise Security Token Pack (Final Sale)", "category": "final_sale", "amount_cents": 45_000, "days_since_delivery": 35, "status": "delivered", "warranty_active": 0, "tracking_carrier": "DHL"},
+    # --- Multi-Order Dispute Sets ---
+    {"order_id": "ORD-7201", "customer_id": "CUST-1012", "item_name": "Dual Monitor Arm", "category": "electronics", "amount_cents": 11_500, "days_since_delivery": 12, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-7202", "customer_id": "CUST-1012", "item_name": "Acoustic Desk Panels", "category": "apparel", "amount_cents": 16_000, "days_since_delivery": 9, "status": "partially_delivered", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-7203", "customer_id": "CUST-1004", "item_name": "Developer Docking Hub", "category": "electronics", "amount_cents": 31_000, "days_since_delivery": 15, "status": "delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-7204", "customer_id": "CUST-1004", "item_name": "4K Webcam Pro", "category": "electronics", "amount_cents": 22_500, "days_since_delivery": 16, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-7205", "customer_id": "CUST-1013", "item_name": "Workstation GPU Riser Kit", "category": "enterprise_hw", "amount_cents": 89_000, "days_since_delivery": 25, "status": "delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-7206", "customer_id": "CUST-1013", "item_name": "Redundant PSU Module 1600W", "category": "enterprise_hw", "amount_cents": 64_000, "days_since_delivery": 25, "status": "partially_delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-7207", "customer_id": "CUST-1008", "item_name": "Waterproof Commuter Pack", "category": "apparel", "amount_cents": 17_500, "days_since_delivery": 24, "status": "delivered", "warranty_active": 0, "tracking_carrier": "USPS"},
+    {"order_id": "ORD-7208", "customer_id": "CUST-1008", "item_name": "Thermal Tech Hoodie", "category": "apparel", "amount_cents": 12_000, "days_since_delivery": 7, "status": "defective_reported", "warranty_active": 0, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-7209", "customer_id": "CUST-1017", "item_name": "Industrial IoT Gateway", "category": "enterprise_hw", "amount_cents": 139_000, "days_since_delivery": 18, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-7210", "customer_id": "CUST-1017", "item_name": "DIN Rail Power Supply", "category": "enterprise_hw", "amount_cents": 29_000, "days_since_delivery": 18, "status": "delivered", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-7211", "customer_id": "CUST-1011", "item_name": "Ergonomic Footrest", "category": "electronics", "amount_cents": 9_500, "days_since_delivery": 14, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-7212", "customer_id": "CUST-1011", "item_name": "Clinical Barcode Scanner", "category": "electronics", "amount_cents": 46_000, "days_since_delivery": 20, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-7213", "customer_id": "CUST-1018", "item_name": "Acoustic Isolation Shield", "category": "electronics", "amount_cents": 18_500, "days_since_delivery": 10, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
+    {"order_id": "ORD-7214", "customer_id": "CUST-1018", "item_name": "USB Audio Interface Pro", "category": "electronics", "amount_cents": 33_000, "days_since_delivery": 12, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "UPS"},
+    # --- High-Value / Chargeback / Out-of-Policy Orders ---
+    {"order_id": "ORD-9501", "customer_id": "CUST-1005", "item_name": "Core Datacenter Transceiver Pack", "category": "enterprise_hw", "amount_cents": 380_000, "days_since_delivery": 10, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-9502", "customer_id": "CUST-1004", "item_name": "Smart Ergonomic Standing Desk", "category": "electronics", "amount_cents": 68_000, "days_since_delivery": 14, "status": "partially_delivered", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-9504", "customer_id": "CUST-1002", "item_name": "Titanium Travel Watch", "category": "electronics", "amount_cents": 52_000, "days_since_delivery": 12, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "FedEx"},
+    {"order_id": "ORD-9505", "customer_id": "CUST-1009", "item_name": "GPU Inference Node Chassis", "category": "enterprise_hw", "amount_cents": 145_000, "days_since_delivery": 20, "status": "defective_reported", "warranty_active": 1, "tracking_carrier": "DHL"},
+    {"order_id": "ORD-9506", "customer_id": "CUST-1015", "item_name": "OLED Portable Reference Display", "category": "electronics", "amount_cents": 59_000, "days_since_delivery": 9, "status": "delivered", "warranty_active": 1, "tracking_carrier": "UPS"},
 ]
 
 
 class CRMDatabase:
-    """SQLite-backed CRM + Order + Idempotency Ledger store (Postgres-compatible schema)."""
+    """PostgreSQL (psycopg) and SQLite contact-center ledger with identical idempotency SQL."""
 
-    def __init__(self, db_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        db_path: Optional[str] = None,
+        *,
+        database_url: Optional[str] = None,
+        allow_unprotected_baseline: bool = False,
+    ) -> None:
+        resolved_url = database_url if database_url is not None else os.getenv("DATABASE_URL", "")
+        self.database_url = resolved_url.strip()
+        self.is_postgres = self.database_url.startswith(("postgres://", "postgresql://"))
         self.db_path = db_path or os.getenv("CRM_DB_PATH", ":memory:")
+        self.allow_unprotected_baseline = allow_unprotected_baseline
         self._lock = threading.RLock()
-        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        self._ph = "%s" if self.is_postgres else "?"
+
+        if self.is_postgres:
+            if psycopg is None:
+                raise RuntimeError("psycopg is required when DATABASE_URL targets PostgreSQL")
+            self._conn = psycopg.connect(self.database_url, row_factory=dict_row)
+        else:
+            self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+            self._conn.row_factory = sqlite3.Row
+
         self._init_schema()
         self._seed_if_empty()
 
+    @property
+    def backend_name(self) -> str:
+        return "postgresql" if self.is_postgres else "sqlite"
+
+    def _sql(self, query: str) -> str:
+        return query.replace("?", self._ph) if self.is_postgres else query
+
+    def _exec(self, cur: Any, query: str, params: tuple[Any, ...] = ()) -> Any:
+        cur.execute(self._sql(query), params)
+        return cur
+
     def _init_schema(self) -> None:
+        ddl = SCHEMA_PATH.read_text(encoding="utf-8")
         with self._lock:
             cur = self._conn.cursor()
-            cur.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS customers (
-                    customer_id TEXT PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    email TEXT NOT NULL,
-                    tier TEXT NOT NULL,
-                    lifetime_value REAL NOT NULL,
-                    open_disputes INTEGER NOT NULL DEFAULT 0,
-                    account_age_days INTEGER NOT NULL DEFAULT 0,
-                    sla_hours INTEGER NOT NULL DEFAULT 24,
-                    notes TEXT NOT NULL DEFAULT ''
-                );
-
-                CREATE TABLE IF NOT EXISTS orders (
-                    order_id TEXT PRIMARY KEY,
-                    customer_id TEXT NOT NULL,
-                    item_name TEXT NOT NULL,
-                    category TEXT NOT NULL,
-                    amount_usd REAL NOT NULL,
-                    days_since_delivery INTEGER NOT NULL,
-                    status TEXT NOT NULL,
-                    warranty_active INTEGER NOT NULL DEFAULT 1,
-                    tracking_carrier TEXT NOT NULL DEFAULT 'UPS',
-                    FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS return_policies (
-                    tier TEXT PRIMARY KEY,
-                    standard_window_days INTEGER NOT NULL,
-                    extended_exception_days INTEGER NOT NULL,
-                    auto_refund_cap_usd REAL NOT NULL,
-                    max_goodwill_credit_usd REAL NOT NULL,
-                    restocking_fee_waived INTEGER NOT NULL,
-                    final_sale_exception_allowed INTEGER NOT NULL,
-                    escalation_sla_minutes INTEGER NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS idempotency_ledger (
-                    idempotency_key TEXT PRIMARY KEY,
-                    tool_name TEXT NOT NULL,
-                    ticket_id TEXT NOT NULL,
-                    customer_id TEXT NOT NULL,
-                    order_id TEXT,
-                    action_type TEXT NOT NULL,
-                    amount_usd REAL NOT NULL DEFAULT 0.0,
-                    request_hash TEXT NOT NULL,
-                    response_json TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    attempt_count INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS refund_ledger (
-                    refund_id TEXT PRIMARY KEY,
-                    idempotency_key TEXT UNIQUE,
-                    ticket_id TEXT NOT NULL,
-                    order_id TEXT NOT NULL,
-                    customer_id TEXT NOT NULL,
-                    amount_usd REAL NOT NULL,
-                    reason TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS credit_ledger (
-                    credit_id TEXT PRIMARY KEY,
-                    idempotency_key TEXT UNIQUE,
-                    ticket_id TEXT NOT NULL,
-                    customer_id TEXT NOT NULL,
-                    amount_usd REAL NOT NULL,
-                    reason TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-
-                CREATE TABLE IF NOT EXISTS escalation_tickets (
-                    escalation_id TEXT PRIMARY KEY,
-                    idempotency_key TEXT UNIQUE,
-                    ticket_id TEXT NOT NULL,
-                    customer_id TEXT NOT NULL,
-                    order_id TEXT,
-                    priority TEXT NOT NULL,
-                    queue TEXT NOT NULL,
-                    summary TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                );
-                """
-            )
+            if self.is_postgres:
+                for stmt in [s.strip() for s in ddl.split(";") if s.strip()]:
+                    cur.execute(stmt)
+                if self.allow_unprotected_baseline:
+                    cur.execute(
+                        """
+                        CREATE TABLE IF NOT EXISTS naive_refunds (
+                            refund_id TEXT PRIMARY KEY,
+                            ticket_id TEXT NOT NULL,
+                            order_id TEXT NOT NULL,
+                            amount_cents INTEGER NOT NULL,
+                            reason TEXT NOT NULL,
+                            status TEXT NOT NULL DEFAULT 'issued',
+                            created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        )
+                        """
+                    )
+            else:
+                cur.executescript(ddl)
+                if self.allow_unprotected_baseline:
+                    cur.executescript(
+                        """
+                        CREATE TABLE IF NOT EXISTS naive_refunds (
+                            refund_id TEXT PRIMARY KEY,
+                            ticket_id TEXT NOT NULL,
+                            order_id TEXT NOT NULL,
+                            amount_cents INTEGER NOT NULL,
+                            reason TEXT NOT NULL,
+                            status TEXT NOT NULL DEFAULT 'issued',
+                            created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        );
+                        """
+                    )
             self._conn.commit()
 
     def _seed_if_empty(self) -> None:
         with self._lock:
             cur = self._conn.cursor()
-            cur.execute("SELECT COUNT(*) FROM customers")
-            if cur.fetchone()[0] > 0:
+            self._exec(cur, "SELECT COUNT(*) AS cnt FROM customers")
+            row = cur.fetchone()
+            cnt = int(row["cnt"] if isinstance(row, dict) or hasattr(row, "keys") else row[0])
+            if cnt > 0:
                 return
-            cur.executemany(
-                """
-                INSERT INTO return_policies (
-                    tier, standard_window_days, extended_exception_days,
-                    auto_refund_cap_usd, max_goodwill_credit_usd,
-                    restocking_fee_waived, final_sale_exception_allowed,
-                    escalation_sla_minutes
-                ) VALUES (
-                    :tier, :standard_window_days, :extended_exception_days,
-                    :auto_refund_cap_usd, :max_goodwill_credit_usd,
-                    :restocking_fee_waived, :final_sale_exception_allowed,
-                    :escalation_sla_minutes
+            for c in SEED_CUSTOMERS:
+                self._exec(
+                    cur,
+                    """
+                    INSERT INTO customers (
+                        customer_id, name, email, tier, lifetime_value_cents,
+                        open_disputes, account_age_days, sla_hours, notes
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (customer_id) DO NOTHING
+                    """,
+                    (
+                        c["customer_id"],
+                        c["name"],
+                        c["email"],
+                        c["tier"],
+                        c["lifetime_value_cents"],
+                        c["open_disputes"],
+                        c["account_age_days"],
+                        c["sla_hours"],
+                        c["notes"],
+                    ),
                 )
-                """,
-                SEED_POLICIES,
-            )
-            cur.executemany(
-                """
-                INSERT INTO customers (
-                    customer_id, name, email, tier, lifetime_value,
-                    open_disputes, account_age_days, sla_hours, notes
-                ) VALUES (
-                    :customer_id, :name, :email, :tier, :lifetime_value,
-                    :open_disputes, :account_age_days, :sla_hours, :notes
+            for o in SEED_ORDERS:
+                self._exec(
+                    cur,
+                    """
+                    INSERT INTO orders (
+                        order_id, customer_id, item_name, category, amount_cents,
+                        days_since_delivery, status, warranty_active, tracking_carrier
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (order_id) DO NOTHING
+                    """,
+                    (
+                        o["order_id"],
+                        o["customer_id"],
+                        o["item_name"],
+                        o["category"],
+                        o["amount_cents"],
+                        o["days_since_delivery"],
+                        o["status"],
+                        bool(o["warranty_active"]) if self.is_postgres else int(o["warranty_active"]),
+                        o["tracking_carrier"],
+                    ),
                 )
-                """,
-                SEED_CUSTOMERS,
-            )
-            cur.executemany(
-                """
-                INSERT INTO orders (
-                    order_id, customer_id, item_name, category, amount_usd,
-                    days_since_delivery, status, warranty_active, tracking_carrier
-                ) VALUES (
-                    :order_id, :customer_id, :item_name, :category, :amount_usd,
-                    :days_since_delivery, :status, :warranty_active, :tracking_carrier
-                )
-                """,
-                SEED_ORDERS,
-            )
             self._conn.commit()
 
     def reset_order_statuses(self) -> None:
-        """Restore seeded order statuses while preserving transactional & idempotency ledgers."""
+        """Restore seeded order statuses while preserving ticket and refund ledgers."""
         with self._lock:
             cur = self._conn.cursor()
-            cur.execute("DELETE FROM orders")
-            cur.executemany(
-                """
-                INSERT INTO orders (
-                    order_id, customer_id, item_name, category, amount_usd,
-                    days_since_delivery, status, warranty_active, tracking_carrier
-                ) VALUES (
-                    :order_id, :customer_id, :item_name, :category, :amount_usd,
-                    :days_since_delivery, :status, :warranty_active, :tracking_carrier
+            for o in SEED_ORDERS:
+                self._exec(
+                    cur,
+                    "UPDATE orders SET status = ? WHERE order_id = ?",
+                    (o["status"], o["order_id"]),
                 )
-                """,
-                SEED_ORDERS,
-            )
             self._conn.commit()
 
     def reset_ledgers(self) -> None:
-        """Clear transactional ledgers and restore seeded order statuses (useful for benchmarks & tests)."""
+        """Clear transactional ticket/refund rows and restore seeded order statuses."""
         with self._lock:
             cur = self._conn.cursor()
-            cur.executescript(
-                """
-                DELETE FROM idempotency_ledger;
-                DELETE FROM refund_ledger;
-                DELETE FROM credit_ledger;
-                DELETE FROM escalation_tickets;
-                DELETE FROM orders;
-                """
-            )
-            cur.executemany(
-                """
-                INSERT INTO orders (
-                    order_id, customer_id, item_name, category, amount_usd,
-                    days_since_delivery, status, warranty_active, tracking_carrier
-                ) VALUES (
-                    :order_id, :customer_id, :item_name, :category, :amount_usd,
-                    :days_since_delivery, :status, :warranty_active, :tracking_carrier
+            self._exec(cur, "DELETE FROM refunds")
+            self._exec(cur, "DELETE FROM tickets")
+            if self.allow_unprotected_baseline:
+                self._exec(cur, "DELETE FROM naive_refunds")
+            for o in SEED_ORDERS:
+                self._exec(
+                    cur,
+                    "UPDATE orders SET status = ? WHERE order_id = ?",
+                    (o["status"], o["order_id"]),
                 )
-                """,
-                SEED_ORDERS,
-            )
             self._conn.commit()
 
     def get_customer(self, customer_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM customers WHERE customer_id = ?", (customer_id,)
-            ).fetchone()
-            return dict(row) if row else None
+            cur = self._conn.cursor()
+            self._exec(cur, "SELECT * FROM customers WHERE customer_id = ?", (customer_id,))
+            row = cur.fetchone()
+            if not row:
+                return None
+            data = dict(row)
+            self._exec(
+                cur,
+                "SELECT order_id, item_name, category, amount_cents, days_since_delivery, status FROM orders WHERE customer_id = ? ORDER BY days_since_delivery ASC",
+                (customer_id,),
+            )
+            data["orders"] = [dict(r) for r in cur.fetchall()]
+            data["lifetime_value_usd"] = round(data["lifetime_value_cents"] / 100.0, 2)
+            return data
 
     def list_customers(self) -> List[Dict[str, Any]]:
         with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM customers ORDER BY lifetime_value DESC"
-            ).fetchall()
-            return [dict(r) for r in rows]
-
-    def get_orders_for_customer(
-        self, customer_id: str, order_id: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
-        with self._lock:
-            if order_id:
-                rows = self._conn.execute(
-                    "SELECT * FROM orders WHERE customer_id = ? AND order_id = ?",
-                    (customer_id, order_id),
-                ).fetchall()
-            else:
-                rows = self._conn.execute(
-                    "SELECT * FROM orders WHERE customer_id = ? ORDER BY days_since_delivery ASC",
-                    (customer_id,),
-                ).fetchall()
-            return [dict(r) for r in rows]
+            cur = self._conn.cursor()
+            self._exec(cur, "SELECT * FROM customers ORDER BY lifetime_value_cents DESC")
+            rows = [dict(r) for r in cur.fetchall()]
+            for r in rows:
+                r["lifetime_value_usd"] = round(r["lifetime_value_cents"] / 100.0, 2)
+            return rows
 
     def get_order(self, order_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM orders WHERE order_id = ?", (order_id,)
-            ).fetchone()
-            return dict(row) if row else None
-
-    def get_return_policy(self, tier: str) -> Optional[Dict[str, Any]]:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM return_policies WHERE tier = ?", (tier,)
-            ).fetchone()
-            return dict(row) if row else None
-
-    def get_idempotency_record(self, idempotency_key: str) -> Optional[Dict[str, Any]]:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM idempotency_ledger WHERE idempotency_key = ?",
-                (idempotency_key,),
-            ).fetchone()
-            return dict(row) if row else None
-
-    def increment_idempotency_attempt(self, idempotency_key: str) -> int:
-        with self._lock:
-            self._conn.execute(
-                "UPDATE idempotency_ledger SET attempt_count = attempt_count + 1 WHERE idempotency_key = ?",
-                (idempotency_key,),
-            )
-            self._conn.commit()
-            row = self._conn.execute(
-                "SELECT attempt_count FROM idempotency_ledger WHERE idempotency_key = ?",
-                (idempotency_key,),
-            ).fetchone()
-            return int(row["attempt_count"]) if row else 1
-
-    def commit_refund(
-        self,
-        *,
-        ticket_id: str,
-        customer_id: str,
-        order_id: str,
-        amount_usd: float,
-        reason: str,
-        idempotency_key: Optional[str],
-        request_hash: str,
-    ) -> Dict[str, Any]:
-        with self._lock:
-            now = _utc_now()
-            refund_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
-            response = {
-                "refund_id": refund_id,
-                "ticket_id": ticket_id,
-                "order_id": order_id,
-                "customer_id": customer_id,
-                "amount_usd": round(amount_usd, 2),
-                "status": "issued",
-                "idempotency_key": idempotency_key,
-                "created_at": now,
-            }
             cur = self._conn.cursor()
-            cur.execute(
-                """
-                INSERT INTO refund_ledger (
-                    refund_id, idempotency_key, ticket_id, order_id,
-                    customer_id, amount_usd, reason, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    refund_id,
-                    idempotency_key,
-                    ticket_id,
-                    order_id,
-                    customer_id,
-                    round(amount_usd, 2),
-                    reason,
-                    now,
-                ),
-            )
-            cur.execute(
-                "UPDATE orders SET status = 'refunded' WHERE order_id = ?",
-                (order_id,),
-            )
-            if idempotency_key:
-                cur.execute(
-                    """
-                    INSERT INTO idempotency_ledger (
-                        idempotency_key, tool_name, ticket_id, customer_id, order_id,
-                        action_type, amount_usd, request_hash, response_json,
-                        status, attempt_count, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        idempotency_key,
-                        "issue_refund",
-                        ticket_id,
-                        customer_id,
-                        order_id,
-                        "refund",
-                        round(amount_usd, 2),
-                        request_hash,
-                        json.dumps(response),
-                        "committed",
-                        1,
-                        now,
-                    ),
-                )
-            self._conn.commit()
-            return response
+            self._exec(cur, "SELECT * FROM orders WHERE order_id = ?", (order_id,))
+            row = cur.fetchone()
+            if not row:
+                return None
+            data = dict(row)
+            data["warranty_active"] = bool(data["warranty_active"])
+            data["amount_usd"] = round(data["amount_cents"] / 100.0, 2)
+            return data
 
-    def commit_credit(
-        self,
-        *,
-        ticket_id: str,
-        customer_id: str,
-        amount_usd: float,
-        reason: str,
-        idempotency_key: Optional[str],
-        request_hash: str,
-    ) -> Dict[str, Any]:
-        with self._lock:
-            now = _utc_now()
-            credit_id = f"CRD-{uuid.uuid4().hex[:8].upper()}"
-            response = {
-                "credit_id": credit_id,
-                "ticket_id": ticket_id,
-                "customer_id": customer_id,
-                "amount_usd": round(amount_usd, 2),
-                "status": "applied",
-                "idempotency_key": idempotency_key,
-                "created_at": now,
-            }
-            cur = self._conn.cursor()
-            cur.execute(
-                """
-                INSERT INTO credit_ledger (
-                    credit_id, idempotency_key, ticket_id, customer_id,
-                    amount_usd, reason, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    credit_id,
-                    idempotency_key,
-                    ticket_id,
-                    customer_id,
-                    round(amount_usd, 2),
-                    reason,
-                    now,
-                ),
-            )
-            if idempotency_key:
-                cur.execute(
-                    """
-                    INSERT INTO idempotency_ledger (
-                        idempotency_key, tool_name, ticket_id, customer_id, order_id,
-                        action_type, amount_usd, request_hash, response_json,
-                        status, attempt_count, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        idempotency_key,
-                        "apply_account_credit",
-                        ticket_id,
-                        customer_id,
-                        None,
-                        "account_credit",
-                        round(amount_usd, 2),
-                        request_hash,
-                        json.dumps(response),
-                        "committed",
-                        1,
-                        now,
-                    ),
-                )
-            self._conn.commit()
-            return response
+    def get_return_policy(self, tier: str, category: str) -> Dict[str, Any]:
+        """Return deterministic tier + category return policy clauses."""
+        normalized_tier = tier if tier in TIER_POLICIES else "Standard"
+        normalized_cat = (category or "electronics").strip().lower()
+        pol = dict(TIER_POLICIES[normalized_tier])
+        is_non_returnable = normalized_cat in pol["non_returnable_categories"]
+        final_sale_waiver = normalized_cat == "final_sale" and bool(pol["final_sale_allowed"])
+        return {
+            **pol,
+            "category": normalized_cat,
+            "category_non_returnable": is_non_returnable,
+            "final_sale_waiver_eligible": final_sale_waiver,
+            "auto_refund_cap_usd": round(pol["auto_refund_cap_cents"] / 100.0, 2),
+            "rules_summary": (
+                f"Tier={normalized_tier}, Category={normalized_cat}. "
+                f"Full 100% refund within {pol['full_refund_window_days']} days "
+                f"(defective hardware full refund up to {pol['defective_extended_full_days']} days). "
+                f"Partial {pol['partial_refund_pct']}% refund between days "
+                f"{pol['full_refund_window_days'] + 1} and {pol['partial_refund_window_days']} "
+                f"(for returnable categories). "
+                f"Auto-refund cap: {pol['auto_refund_cap_cents']} cents (${pol['auto_refund_cap_cents'] / 100:.2f}); "
+                f"refunds strictly above cap MUST be escalated (POL-AUTO-CAP-EXCEEDED). "
+                f"final_sale allowed={pol['final_sale_allowed']} (max {pol['final_sale_window_days']} days). "
+                f"digital_license and perishable are always non-returnable -> escalate (POL-NON-RETURNABLE)."
+            ),
+        }
 
-    def commit_escalation(
+    def upsert_ticket(
         self,
         *,
         ticket_id: str,
         customer_id: str,
         order_id: Optional[str],
-        priority: str,
-        queue: str,
-        summary: str,
-        idempotency_key: Optional[str],
-        request_hash: str,
-    ) -> Dict[str, Any]:
+        channel: str,
+        message: str,
+        status: str = "open",
+    ) -> None:
+        now = _utc_now()
         with self._lock:
-            now = _utc_now()
-            escalation_id = f"ESC-{uuid.uuid4().hex[:8].upper()}"
-            response = {
-                "escalation_id": escalation_id,
-                "ticket_id": ticket_id,
-                "customer_id": customer_id,
-                "order_id": order_id,
-                "priority": priority,
-                "queue": queue,
-                "status": "escalated",
-                "idempotency_key": idempotency_key,
-                "created_at": now,
-            }
             cur = self._conn.cursor()
-            cur.execute(
+            self._exec(
+                cur,
                 """
-                INSERT INTO escalation_tickets (
-                    escalation_id, idempotency_key, ticket_id, customer_id,
-                    order_id, priority, queue, summary, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO tickets (
+                    ticket_id, customer_id, order_id, channel, message, status, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (ticket_id) DO UPDATE SET
+                    order_id = COALESCE(EXCLUDED.order_id, tickets.order_id),
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (ticket_id, customer_id, order_id, channel, message, status, now, now),
+            )
+            self._conn.commit()
+
+    def issue_refund(
+        self,
+        *,
+        ticket_id: str,
+        order_id: str,
+        amount_cents: int,
+        reason: str,
+    ) -> Dict[str, Any]:
+        """Execute idempotent refund write via ``INSERT ... ON CONFLICT (idempotency_key) DO NOTHING``."""
+        if amount_cents <= 0:
+            raise ValueError("amount_cents must be a positive integer")
+        idempotency_key = build_refund_idempotency_key(ticket_id, order_id)
+        now = _utc_now()
+        new_refund_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
+
+        with self._lock:
+            cur = self._conn.cursor()
+            self._exec(
+                cur,
+                """
+                INSERT INTO refunds (
+                    refund_id, idempotency_key, ticket_id, order_id,
+                    amount_cents, reason, status, attempt_count, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, 'issued', 1, ?)
+                ON CONFLICT (idempotency_key) DO NOTHING
+                """,
+                (new_refund_id, idempotency_key, ticket_id, order_id, int(amount_cents), reason, now),
+            )
+            inserted = cur.rowcount == 1
+
+            if not inserted:
+                self._exec(
+                    cur,
+                    "UPDATE refunds SET attempt_count = attempt_count + 1 WHERE idempotency_key = ?",
+                    (idempotency_key,),
+                )
+                self._exec(
+                    cur,
+                    "SELECT * FROM refunds WHERE idempotency_key = ?",
+                    (idempotency_key,),
+                )
+                existing = dict(cur.fetchone())
+                self._conn.commit()
+                return {
+                    "refund_id": existing["refund_id"],
+                    "idempotency_key": existing["idempotency_key"],
+                    "ticket_id": existing["ticket_id"],
+                    "order_id": existing["order_id"],
+                    "amount_cents": int(existing["amount_cents"]),
+                    "amount_usd": round(int(existing["amount_cents"]) / 100.0, 2),
+                    "reason": existing["reason"],
+                    "status": "already_processed",
+                    "idempotent_replay": True,
+                    "attempt_count": int(existing["attempt_count"]),
+                    "created_at": str(existing["created_at"]),
+                }
+
+            self._exec(cur, "UPDATE orders SET status = 'refunded' WHERE order_id = ?", (order_id,))
+            self._exec(
+                cur,
+                """
+                INSERT INTO tickets (
+                    ticket_id, customer_id, order_id, channel, message, status,
+                    policy_clause, resolution_summary, created_at, updated_at
+                ) VALUES (
+                    ?,
+                    COALESCE((SELECT customer_id FROM orders WHERE order_id = ?), 'UNKNOWN'),
+                    ?, 'api', ?, 'resolved_refund', ?, ?, ?, ?
+                )
+                ON CONFLICT (ticket_id) DO UPDATE SET
+                    order_id = EXCLUDED.order_id,
+                    status = 'resolved_refund',
+                    policy_clause = EXCLUDED.policy_clause,
+                    resolution_summary = EXCLUDED.resolution_summary,
+                    updated_at = EXCLUDED.updated_at
                 """,
                 (
-                    escalation_id,
-                    idempotency_key,
                     ticket_id,
-                    customer_id,
                     order_id,
-                    priority,
-                    queue,
-                    summary,
+                    order_id,
+                    reason,
+                    reason,
+                    f"Issued refund {new_refund_id} for {amount_cents} cents",
+                    now,
                     now,
                 ),
             )
-            if idempotency_key:
-                cur.execute(
-                    """
-                    INSERT INTO idempotency_ledger (
-                        idempotency_key, tool_name, ticket_id, customer_id, order_id,
-                        action_type, amount_usd, request_hash, response_json,
-                        status, attempt_count, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        idempotency_key,
-                        "create_escalation_ticket",
-                        ticket_id,
-                        customer_id,
-                        order_id,
-                        "escalation",
-                        0.0,
-                        request_hash,
-                        json.dumps(response),
-                        "committed",
-                        1,
-                        now,
-                    ),
-                )
             self._conn.commit()
-            return response
-
-    def count_duplicates(self) -> Dict[str, int]:
-        """Count duplicate mutating rows across refund, credit, and escalation ledgers for the same ticket."""
-        with self._lock:
-            dup_refunds = self._conn.execute(
-                """
-                SELECT COALESCE(SUM(cnt - 1), 0) AS dups FROM (
-                    SELECT ticket_id, order_id, COUNT(*) AS cnt
-                    FROM refund_ledger
-                    GROUP BY ticket_id, order_id
-                    HAVING COUNT(*) > 1
-                )
-                """
-            ).fetchone()["dups"]
-            dup_credits = self._conn.execute(
-                """
-                SELECT COALESCE(SUM(cnt - 1), 0) AS dups FROM (
-                    SELECT ticket_id, customer_id, COUNT(*) AS cnt
-                    FROM credit_ledger
-                    GROUP BY ticket_id, customer_id
-                    HAVING COUNT(*) > 1
-                )
-                """
-            ).fetchone()["dups"]
-            dup_escalations = self._conn.execute(
-                """
-                SELECT COALESCE(SUM(cnt - 1), 0) AS dups FROM (
-                    SELECT ticket_id, customer_id, COUNT(*) AS cnt
-                    FROM escalation_tickets
-                    GROUP BY ticket_id, customer_id
-                    HAVING COUNT(*) > 1
-                )
-                """
-            ).fetchone()["dups"]
             return {
-                "duplicate_refunds": int(dup_refunds),
-                "duplicate_credits": int(dup_credits),
-                "duplicate_escalations": int(dup_escalations),
-                "total_duplicate_mutations": int(dup_refunds + dup_credits + dup_escalations),
+                "refund_id": new_refund_id,
+                "idempotency_key": idempotency_key,
+                "ticket_id": ticket_id,
+                "order_id": order_id,
+                "amount_cents": int(amount_cents),
+                "amount_usd": round(int(amount_cents) / 100.0, 2),
+                "reason": reason,
+                "status": "issued",
+                "idempotent_replay": False,
+                "attempt_count": 1,
+                "created_at": now,
             }
 
-    def get_ledger_snapshot(self, limit: int = 50) -> Dict[str, Any]:
+    def issue_refund_unprotected(
+        self,
+        *,
+        ticket_id: str,
+        order_id: str,
+        amount_cents: int,
+        reason: str,
+    ) -> Dict[str, Any]:
+        """Unprotected refund write (no UNIQUE idempotency_key) used strictly by the monolithic baseline."""
+        if not self.allow_unprotected_baseline:
+            raise RuntimeError("Unprotected refund table is disabled on production ledger instances")
+        now = _utc_now()
+        refund_id = f"REF-{uuid.uuid4().hex[:8].upper()}"
         with self._lock:
-            idem_rows = [
-                dict(r)
-                for r in self._conn.execute(
-                    "SELECT * FROM idempotency_ledger ORDER BY created_at DESC LIMIT ?",
-                    (limit,),
-                ).fetchall()
-            ]
-            refunds = [
-                dict(r)
-                for r in self._conn.execute(
-                    "SELECT * FROM refund_ledger ORDER BY created_at DESC LIMIT ?",
-                    (limit,),
-                ).fetchall()
-            ]
-            credits = [
-                dict(r)
-                for r in self._conn.execute(
-                    "SELECT * FROM credit_ledger ORDER BY created_at DESC LIMIT ?",
-                    (limit,),
-                ).fetchall()
-            ]
-            escalations = [
-                dict(r)
-                for r in self._conn.execute(
-                    "SELECT * FROM escalation_tickets ORDER BY created_at DESC LIMIT ?",
-                    (limit,),
-                ).fetchall()
-            ]
-            replays_blocked = sum(max(0, int(r["attempt_count"]) - 1) for r in idem_rows)
-            dups = self.count_duplicates()
+            cur = self._conn.cursor()
+            self._exec(
+                cur,
+                """
+                INSERT INTO naive_refunds (
+                    refund_id, ticket_id, order_id, amount_cents, reason, status, created_at
+                ) VALUES (?, ?, ?, ?, ?, 'issued', ?)
+                """,
+                (refund_id, ticket_id, order_id, max(1, int(amount_cents)), reason, now),
+            )
+            self._conn.commit()
             return {
+                "refund_id": refund_id,
+                "idempotency_key": None,
+                "ticket_id": ticket_id,
+                "order_id": order_id,
+                "amount_cents": max(1, int(amount_cents)),
+                "amount_usd": round(max(1, int(amount_cents)) / 100.0, 2),
+                "reason": reason,
+                "status": "issued",
+                "idempotent_replay": False,
+                "attempt_count": 1,
+                "created_at": now,
+            }
+
+    def escalate_ticket(
+        self,
+        *,
+        ticket_id: str,
+        reason: str,
+        policy_clause: str,
+        order_id: Optional[str] = None,
+        customer_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Record an audited Tier-2 escalation in the ``tickets`` table."""
+        now = _utc_now()
+        clause = (policy_clause or "POL-MANUAL-REVIEW").strip()
+        queue = (
+            "tier2-executive-retention"
+            if "LEGAL" in clause.upper() or "CHARGEBACK" in clause.upper()
+            else "tier2-high-value-approvals"
+            if "CAP" in clause.upper()
+            else "tier2-verification-ops"
+            if "VERIFY" in clause.upper() or "ORDER" in clause.upper()
+            else "tier2-policy-disputes"
+        )
+        with self._lock:
+            cur = self._conn.cursor()
+            self._exec(
+                cur,
+                """
+                INSERT INTO tickets (
+                    ticket_id, customer_id, order_id, channel, message, status,
+                    assigned_queue, policy_clause, escalation_reason, resolution_summary,
+                    created_at, updated_at
+                ) VALUES (?, ?, ?, 'api', ?, 'escalated', ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (ticket_id) DO UPDATE SET
+                    status = 'escalated',
+                    assigned_queue = EXCLUDED.assigned_queue,
+                    policy_clause = EXCLUDED.policy_clause,
+                    escalation_reason = EXCLUDED.escalation_reason,
+                    resolution_summary = EXCLUDED.resolution_summary,
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (
+                    ticket_id,
+                    customer_id or "UNKNOWN",
+                    order_id,
+                    reason,
+                    queue,
+                    clause,
+                    reason,
+                    f"Escalated to {queue} ({clause})",
+                    now,
+                    now,
+                ),
+            )
+            self._conn.commit()
+            return {
+                "ticket_id": ticket_id,
+                "status": "escalated",
+                "assigned_queue": queue,
+                "policy_clause": clause,
+                "escalation_reason": reason,
+                "updated_at": now,
+            }
+
+    def count_duplicates(self) -> Dict[str, int]:
+        """Count duplicate refund rows for the same ``(ticket_id, order_id)`` pair."""
+        table = "naive_refunds" if self.allow_unprotected_baseline else "refunds"
+        with self._lock:
+            cur = self._conn.cursor()
+            self._exec(
+                cur,
+                f"""
+                SELECT COALESCE(SUM(cnt - 1), 0) AS dups FROM (
+                    SELECT ticket_id, order_id, COUNT(*) AS cnt
+                    FROM {table}
+                    GROUP BY ticket_id, order_id
+                    HAVING COUNT(*) > 1
+                ) sub
+                """,
+            )
+            row = cur.fetchone()
+            dups = int(row["dups"] if isinstance(row, dict) or hasattr(row, "keys") else row[0])
+            return {
+                "duplicate_refunds": dups,
+                "total_duplicate_mutations": dups,
+            }
+
+    def get_ledger_snapshot(self, limit: int = 60) -> Dict[str, Any]:
+        with self._lock:
+            cur = self._conn.cursor()
+            self._exec(cur, "SELECT * FROM refunds ORDER BY created_at DESC LIMIT ?", (limit,))
+            refunds = [dict(r) for r in cur.fetchall()]
+            for r in refunds:
+                r["amount_usd"] = round(int(r["amount_cents"]) / 100.0, 2)
+                r["created_at"] = str(r["created_at"])
+
+            self._exec(cur, "SELECT * FROM tickets ORDER BY updated_at DESC LIMIT ?", (limit,))
+            tickets = [dict(r) for r in cur.fetchall()]
+            for t in tickets:
+                t["created_at"] = str(t["created_at"])
+                t["updated_at"] = str(t["updated_at"])
+
+            replays_intercepted = sum(max(0, int(r["attempt_count"]) - 1) for r in refunds)
+            escalated_tickets = [t for t in tickets if t["status"] == "escalated"]
+            dups = self.count_duplicates()
+
+            return {
+                "backend": self.backend_name,
                 "summary": {
-                    "idempotency_keys_recorded": len(idem_rows),
+                    "idempotency_keys_recorded": len(refunds),
                     "refunds_committed": len(refunds),
-                    "credits_committed": len(credits),
-                    "escalations_committed": len(escalations),
-                    "duplicate_replays_intercepted": replays_blocked,
+                    "tickets_recorded": len(tickets),
+                    "escalations_committed": len(escalated_tickets),
+                    "duplicate_replays_intercepted": replays_intercepted,
                     **dups,
                 },
-                "idempotency_ledger": idem_rows,
-                "refund_ledger": refunds,
-                "credit_ledger": credits,
-                "escalation_tickets": escalations,
+                "refunds": refunds,
+                "tickets": tickets,
+                "escalations": escalated_tickets,
             }
 
     def close(self) -> None:
         with self._lock:
             self._conn.close()
-
-
-def build_idempotency_key(
-    ticket_id: str,
-    tool_name: str,
-    target_id: str,
-    amount_usd: float = 0.0,
-) -> str:
-    """Create a deterministic, collision-resistant idempotency key for a mutating MCP tool call."""
-    clean_tool = tool_name.strip().lower()
-    canonical = f"{ticket_id.strip().upper()}|{clean_tool}|{target_id.strip().upper()}|{round(amount_usd, 2):.2f}"
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
-    return f"idem_{clean_tool}_{digest}"

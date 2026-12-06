@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AegisCRM · Multi-Agent Ops — Indigo Operations Blueprint</title>
+  <title>AegisCRM · Multi-Agent Contact-Center Operations Blueprint</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -82,7 +82,6 @@
     .mono { font-family: "Martian Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     .container { max-width: 1260px; margin: 0 auto; padding: 0 1.6rem; }
 
-    /* Topbar & Sticky TOC */
     .topbar {
       position: sticky; top: 0; z-index: 100;
       background: var(--bg-paper); border-bottom: 2px solid var(--border); padding: 0.78rem 0;
@@ -126,7 +125,6 @@
     }
     .toc-chip:hover { background: var(--accent-solid); color: #FFFFFF; }
 
-    /* Hero */
     .hero { padding: 2.4rem 0 2rem; border-bottom: 2px solid var(--border); }
     .hero-top-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
     .eyebrow {
@@ -140,7 +138,7 @@
     }
     .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; flex-shrink: 0; }
     h1 { font-size: clamp(1.95rem, 3.5vw, 2.82rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.9rem; max-width: 34ch; }
-    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.12rem, 1.8vw, 1.3rem); line-height: 1.62; color: var(--ink-muted); max-width: 76ch; margin-bottom: 1.3rem; }
+    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.12rem, 1.8vw, 1.3rem); line-height: 1.62; color: var(--ink-muted); max-width: 78ch; margin-bottom: 1.3rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.45rem; }
 
     .kpi-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
@@ -158,7 +156,6 @@
     .pipe-num { font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; background: var(--accent-solid); color: #FFFFFF; padding: 0.14rem 0.42rem; border: 1.5px solid #A5B4FC; }
     .pipe-arrow { color: #FB7185; font-family: "Martian Mono", monospace; font-weight: 700; }
 
-    /* Sections */
     .section { padding: 3rem 0 1.55rem; scroll-margin-top: 118px; border-bottom: 1.5px dashed var(--border); }
     .section:last-of-type { border-bottom: none; }
     .section-kicker {
@@ -166,7 +163,7 @@
       padding: 0.22rem 0.6rem; background: var(--accent-solid); color: #FFFFFF; border: 2px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 0.6rem;
     }
     .section h2 { font-size: clamp(1.48rem, 2.5vw, 1.98rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.48rem; }
-    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 78ch; margin-bottom: 1.3rem; }
+    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.07rem; color: var(--ink-muted); max-width: 80ch; margin-bottom: 1.3rem; }
 
     .tag {
       display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
@@ -208,7 +205,6 @@
       padding: 0.52rem 0.68rem; background: var(--fail-soft); color: var(--fail); border: 1.5px solid var(--border);
     }
 
-    /* ADR Cards */
     .adr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
     .adr-card {
       background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.35rem;
@@ -218,12 +214,9 @@
     .adr-card h3 { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
     .adr-card p { font-size: 0.9rem; color: var(--ink-muted); }
     .adr-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-top: 0.25rem; }
-    .adr-box {
-      padding: 0.72rem 0.85rem; border: 1.5px solid var(--border); background: var(--bg-subtle); font-size: 0.82rem;
-    }
+    .adr-box { padding: 0.72rem 0.85rem; border: 1.5px solid var(--border); background: var(--bg-subtle); font-size: 0.82rem; }
     .adr-box strong { display: block; font-family: "Martian Mono", monospace; font-size: 0.68rem; text-transform: uppercase; margin-bottom: 0.3rem; }
 
-    /* Interactive Controls */
     .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1rem; }
     .input, .select, .textarea {
       font-family: "Schibsted Grotesk", sans-serif; font-size: 0.88rem; padding: 0.52rem 0.75rem;
@@ -236,7 +229,6 @@
       text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.35rem;
     }
 
-    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr); gap: 1.25rem; align-items: start; }
     .grid-equal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 
@@ -245,7 +237,6 @@
       font-family: "Martian Mono", monospace; font-size: 0.72rem; line-height: 1.58; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
     }
 
-    /* Full Unclipped Customer Reply Card */
     .outcome-card {
       background: var(--bg-card); border: 2px solid var(--border); border-top: 6px solid var(--pass);
       box-shadow: var(--shadow); padding: 1.4rem; margin-bottom: 1.25rem;
@@ -258,13 +249,10 @@
     }
     .stat-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
     .metric-mini-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.9rem; }
-    .metric-mini {
-      background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.58rem 0.7rem;
-    }
+    .metric-mini { background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.58rem 0.7rem; }
     .metric-mini .m-lbl { font-family: "Martian Mono", monospace; font-size: 0.62rem; text-transform: uppercase; color: var(--ink-muted); }
     .metric-mini .m-val { font-family: "Martian Mono", monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); margin-top: 0.18rem; word-break: break-word; }
 
-    /* Segmented Chaos Rate Picker */
     .rate-group { display: inline-flex; border: 2px solid var(--border); box-shadow: var(--shadow-sm); background: var(--bg-card); }
     .rate-btn {
       font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700;
@@ -274,7 +262,6 @@
     .rate-btn:last-child { border-right: none; }
     .rate-btn.active { background: var(--blue-solid); color: #FFFFFF; }
 
-    /* Handoff Cards */
     .kv-list { display: flex; flex-direction: column; gap: 0.42rem; margin-top: 0.65rem; }
     .kv-row {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
@@ -284,7 +271,6 @@
     .kv-k { font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); flex-shrink: 0; }
     .kv-v { font-weight: 600; color: var(--ink); text-align: right; word-break: break-word; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); box-shadow: var(--shadow); background: var(--bg-card); }
     table.tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left; }
     table.tbl th {
@@ -296,7 +282,6 @@
     table.tbl tr.best-row { background: var(--pass-soft); font-weight: 700; }
     [data-theme="dark"] table.tbl tr.best-row { background: rgba(5, 150, 105, 0.22); }
 
-    /* Architecture Board */
     .arch-toolbar {
       display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
       padding: 0.75rem 1rem; background: var(--bg-subtle); border: 2px solid var(--border); border-bottom: none;
@@ -307,18 +292,19 @@
     }
     .arch-img { display: block; width: 100%; height: auto; transform-origin: top left; transition: transform 0.2s ease; }
 
-    /* MCP Tools Grid */
     .mcp-tools-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; margin-top: 1.15rem; }
-    .mcp-tool-card {
-      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm); padding: 0.9rem 1rem;
-    }
+    .mcp-tool-card { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow-sm); padding: 0.9rem 1rem; }
 
-    /* Tabs */
     .tab-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
-
-    /* Comparison highlight */
     .cmp-win { border-top: 6px solid var(--pass); }
     .cmp-lose { border-top: 6px solid var(--fail); }
+
+    /* Category Chart Bars */
+    .bar-chart { display: flex; flex-direction: column; gap: 0.85rem; }
+    .bar-group-title { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .bar-track { height: 14px; background: var(--bg-subtle); border: 1.5px solid var(--border); position: relative; margin-bottom: 4px; }
+    .bar-fill-ma { height: 100%; background: var(--pass); }
+    .bar-fill-mono { height: 100%; background: var(--blue-solid); opacity: 0.82; }
 
     @media (max-width: 1120px) {
       .subsys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -326,7 +312,7 @@
       .mcp-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 920px) {
-      .kpi-strip, .problem-grid, .story-grid, .grid-2, .grid-equal, .grid-3, .adr-grid, .adr-row { grid-template-columns: 1fr; }
+      .kpi-strip, .problem-grid, .story-grid, .grid-equal, .grid-3, .adr-grid, .adr-row { grid-template-columns: 1fr; }
       .adr-card.span-2 { grid-column: auto; }
     }
     @media (max-width: 640px) {
@@ -339,14 +325,14 @@
     <div class="container topbar-inner">
       <a class="brand" href="#top">
         <span class="brand-badge">CRM</span>
-        AegisCRM · Multi-Agent Ops
+        AegisCRM · Multi-Agent Contact-Center Ops
       </a>
       <div class="nav-links">
-        <a class="nav-pill" href="#problem">Problem</a>
+        <a class="nav-pill" href="#problem">Failure Modes</a>
         <a class="nav-pill" href="#architecture">Architecture</a>
         <a class="nav-pill" href="#implementation">Implementation</a>
-        <a class="nav-pill" href="#workbench">Chaos Lab</a>
-        <a class="nav-pill" href="#benchmarks">Benchmarks</a>
+        <a class="nav-pill" href="#workbench">Sandbox</a>
+        <a class="nav-pill" href="#benchmarks">Live Bedrock Evals</a>
         <a class="nav-pill" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops" target="_blank" rel="noopener">GitHub ↗</a>
         <button class="btn btn-secondary" id="theme-btn" onclick="toggleTheme()">Dark Mode</button>
       </div>
@@ -356,12 +342,12 @@
   <nav class="sticky-toc" aria-label="Chapter Navigation">
     <div class="container sticky-toc-inner">
       <span class="toc-label">Blueprint:</span>
-      <a class="toc-chip" href="#problem">01 · Problem</a>
-      <a class="toc-chip" href="#architecture">02 · Architecture</a>
-      <a class="toc-chip" href="#implementation">03 · Implementation</a>
-      <a class="toc-chip" href="#tradeoffs">04 · Trade-Offs</a>
-      <a class="toc-chip" href="#workbench">05 · Live Chaos Workbench</a>
-      <a class="toc-chip" href="#benchmarks">06 · Benchmarks</a>
+      <a class="toc-chip" href="#problem">01 · Enterprise Failure Modes</a>
+      <a class="toc-chip" href="#architecture">02 · 4-Table Schema &amp; FastMCP</a>
+      <a class="toc-chip" href="#implementation">03 · Pydantic Handoffs &amp; Idempotency</a>
+      <a class="toc-chip" href="#tradeoffs">04 · ADRs</a>
+      <a class="toc-chip" href="#workbench">05 · Interactive Fault-Injection Sandbox</a>
+      <a class="toc-chip" href="#benchmarks">06 · Live AWS Bedrock Benchmarks</a>
     </div>
   </nav>
 
@@ -369,140 +355,156 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">Scoped 3-Agent Pipeline · SHA-256 Idempotent MCP · LangFuse Cost-Per-Task</span>
+        <span class="eyebrow">Scoped 3-Agent Pipeline · FastMCP · PostgreSQL ON CONFLICT · Langfuse Telemetry</span>
         <span class="runtime-pill" id="health-pill"><span class="pulse-dot"></span>Connecting to AWS Lambda API...</span>
       </div>
-      <h1>Zero duplicate refunds across contact-center AI agents — at 98% lower cost.</h1>
+      <h1>Zero duplicate refunds in contact-center AI agents — proven live on AWS Bedrock.</h1>
       <p class="hero-sub">
-        <strong>AegisCRM</strong> replaces bloated monolithic support prompts with a <strong>scoped 3-agent orchestration pipeline</strong> passing compact typed handoffs (<span class="mono" style="font-size:0.86em;">TriageHandoff → PolicyAssessment</span>) across a <strong>SHA-256 payload-bound idempotent MCP server</strong> (<span class="mono" style="font-size:0.86em;">mcp/2025-03</span>). Tested under 15–30% injected API timeout chaos across 40 enterprise tickets with full LangFuse/OpenTelemetry cost tracing.
+        <strong>AegisCRM</strong> is a production contact-center agentic architecture engineered for enterprise refund &amp; dispute automation (Deloitte US Customer Agentic AI Engineer reference design). Three strictly scoped agents communicate via validated <strong>Pydantic v2 handoffs</strong> (<span class="mono" style="font-size:0.86em;">TriageHandoff → EligibilityHandoff → Resolution</span>) across a <strong>FastMCP</strong> tool server backed by a 4-table <strong>PostgreSQL / SQLite</strong> ledger enforcing <span class="mono" style="font-size:0.86em;">INSERT ... ON CONFLICT (idempotency_key) DO NOTHING</span>, instrumented per ticket with <strong>Langfuse</strong> (<span class="mono" style="font-size:0.86em;">session_id = ticket_id</span>) and evaluated live across 40 scenarios on <strong>AWS Bedrock Claude Haiku 4.5</strong> under 15% post-commit response drops.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#workbench">Launch Live Chaos Workbench</a>
-        <a class="btn btn-blue" href="#benchmarks">Inspect 40-Case Chaos Benchmarks</a>
-        <a class="btn btn-secondary" href="#architecture">View Architecture Blueprint</a>
+        <a class="btn btn-primary" href="#workbench">Run Post-Commit Fault Sandbox</a>
+        <a class="btn btn-blue" href="#benchmarks">Inspect 40-Ticket Live Bedrock Evals</a>
+        <a class="btn btn-secondary" href="#architecture">Inspect PostgreSQL &amp; FastMCP Architecture</a>
         <a class="btn btn-secondary" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops" target="_blank" rel="noopener">Source on GitHub ↗</a>
       </div>
 
       <div class="kpi-strip">
         <div class="card kpi-card" style="border-top-color:var(--pass);">
           <div class="kpi-val" id="kpi-acc">100.0%</div>
-          <div class="kpi-label">Task Resolution Accuracy</div>
-          <div class="kpi-sub" id="kpi-acc-sub">40/40 passed vs 40.0% monolith (+60 pts)</div>
+          <div class="kpi-label">Live Bedrock Resolution Accuracy</div>
+          <div class="kpi-sub" id="kpi-acc-sub">40/40 passed vs 65.0% monolith (+35.0 pts)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--blue);">
           <div class="kpi-val" id="kpi-dups">0</div>
-          <div class="kpi-label">Duplicate Refunds &amp; Mutations</div>
-          <div class="kpi-sub" id="kpi-dups-sub">5 post-commit ACK replays intercepted</div>
+          <div class="kpi-label">Duplicate Refunds (15% Post-Commit Drops)</div>
+          <div class="kpi-sub" id="kpi-dups-sub">4 dropped writes recovered via already_processed (2 monolith dups)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--accent);">
-          <div class="kpi-val" id="kpi-cost">$0.00158</div>
-          <div class="kpi-label">Avg Cost / Resolved Ticket</div>
-          <div class="kpi-sub" id="kpi-cost-sub">-98.0% vs $0.07942 monolith (50.4× cheaper)</div>
+          <div class="kpi-val" id="kpi-cost">$0.00622</div>
+          <div class="kpi-label">Avg USD Cost / Resolved Ticket</div>
+          <div class="kpi-sub" id="kpi-cost-sub">Total 40-ticket Bedrock spend: $0.2488 (4,528 avg tok/ticket)</div>
         </div>
         <div class="card kpi-card" style="border-top-color:var(--warn);">
-          <div class="kpi-val" id="kpi-lat">1,442 ms</div>
-          <div class="kpi-label">p95 Resolution Latency</div>
-          <div class="kpi-sub" id="kpi-lat-sub">-37.3% vs 2,300 ms · 27 retries recovered</div>
+          <div class="kpi-val" id="kpi-lat">6,323 ms</div>
+          <div class="kpi-label">p95 Resolution Latency (Live Bedrock)</div>
+          <div class="kpi-sub" id="kpi-lat-sub">p50: 5,266 ms · Claude Haiku 4.5 (AWS Bedrock)</div>
         </div>
       </div>
 
       <div class="pipeline-bar">
-        <div class="pipe-step"><span class="pipe-num">01</span>Customer Ticket</div>
+        <div class="pipe-step"><span class="pipe-num">01</span>Triage Agent (Zero Tools) → <span class="mono" style="color:#A5B4FC;">TriageHandoff</span></div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">02</span>Agent 1: Intent &amp; Tier Triage</div>
+        <div class="pipe-step"><span class="pipe-num">02</span>Lookup Agent (Read FastMCP) → <span class="mono" style="color:#A5B4FC;">EligibilityHandoff</span></div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">03</span>Agent 2: Order &amp; Policy Lookup</div>
+        <div class="pipe-step"><span class="pipe-num">03</span>Resolution Agent (Write FastMCP)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">04</span>Agent 3: Action &amp; Escalation</div>
-        <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">05</span>SHA-256 Idempotent MCP + LangFuse</div>
+        <div class="pipe-step"><span class="pipe-num">04</span>PostgreSQL <span class="mono" style="color:#34D399;">ON CONFLICT DO NOTHING</span> + Langfuse</div>
       </div>
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Without AegisCRM (Monolithic Single-Prompt Agent)</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Post-commit timeouts double-charge refunds &amp; bloat context 50×</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.5rem;">Failure Pattern: Single Monolithic Prompt</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Post-commit timeouts double-refund &amp; unrestricted tools leak risk</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            A single frontier prompt receives the entire policy handbook, raw chat transcripts, and every customer order (~7,500 tokens/ticket). When an upstream payment gateway commits a refund and drops the HTTP 200 ACK, a naive retry calls <span class="mono" style="font-size:0.78rem;">issue_refund</span> a second time — issuing a real <strong>duplicate refund</strong>. Meanwhile, VIP final-sale waivers fail 87.5% of the time and multi-order disputes pick the wrong order 100% of the time.
+            Forwarding raw multi-turn IVR/chat transcripts, customer profiles, and prose policy handbooks into a single prompt with all read/write tools exposed creates three structural failures: retrying <span class="mono" style="font-size:0.78rem;">issue_refund</span> after a post-commit gateway drop inserts duplicate financial rows, partial-window percentages (50% / 75% / 80%) and VIP/Enterprise waivers drift under transcript noise, and triage turns carry live payment write authority.
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">With AegisCRM (Scoped 3-Agent + Idempotent MCP)</span>
-          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Deterministic SHA-256 ledger safety with compact typed handoffs</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Production Design: Scoped 3-Agent + Idempotent FastMCP</span>
+          <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Least-privilege tool scopes + database-enforced exactly-once refunds</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.6;">
-            Each agent operates on a razor-thin schema boundary: Agent 1 emits a ~112-token <span class="mono" style="font-size:0.78rem;">TriageHandoff</span>, Agent 2 isolates the exact disputed order and tier policy exception into <span class="mono" style="font-size:0.78rem;">PolicyAssessment</span>, and Agent 3 computes <span class="mono" style="font-size:0.78rem;">idem_issue_refund_&lt;sha256[:16]&gt;</span>. Retrying after a post-commit ACK timeout hits the <span class="mono" style="font-size:0.78rem;">UNIQUE</span> idempotency ledger and replays the original receipt with <strong>0 duplicate writes</strong>.
+            Triage holds zero tools and compresses raw transcripts into a 4-field <span class="mono" style="font-size:0.78rem;">TriageHandoff</span>. Lookup holds strictly read-only FastMCP tools (<span class="mono" style="font-size:0.78rem;">get_customer</span>, <span class="mono" style="font-size:0.78rem;">get_order</span>, <span class="mono" style="font-size:0.78rem;">get_return_policy</span>) and emits a validated <span class="mono" style="font-size:0.78rem;">EligibilityHandoff</span>. Resolution receives only <span class="mono" style="font-size:0.78rem;">EligibilityHandoff</span> plus ticket/order IDs, executing <span class="mono" style="font-size:0.78rem;">issue_refund</span> with <span class="mono" style="font-size:0.78rem;">idempotency_key = f"{ticket_id}:{order_id}:refund"</span> and PostgreSQL <span class="mono" style="font-size:0.78rem;">ON CONFLICT (idempotency_key) DO NOTHING</span>.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- §01 PROBLEM -->
+    <!-- §01 FAILURE MODES -->
     <section class="section" id="problem">
-      <div class="section-kicker">01 · Problem</div>
-      <h2>Three production failures that break contact-center AI agents</h2>
+      <div class="section-kicker">01 · Enterprise Contact-Center Use Case</div>
+      <h2>Why enterprise refund &amp; dispute automation breaks in production</h2>
       <p class="section-intro">
-        Contact-center automation isn't a text generation problem — it is a distributed financial transaction problem wrapped in messy multi-tier CRM rules. Across our 40-case regression suite, naive monolithic agents fail on three predictable fault lines.
+        Enterprise contact centers process tens of thousands of billing disputes daily across tiered accounts (Standard, VIP, Enterprise), multi-item orders, partial-refund windows, and strict compliance caps. When teams wire a single LLM prompt directly to CRM and payment APIs, three production failure modes block enterprise sign-off — and every layer of AegisCRM is engineered to eliminate them.
       </p>
       <div class="problem-grid">
         <div class="problem-card" style="border-top-color:var(--fail);">
           <div>
-            <span class="tag tag-fail">Failure 01 · Financial Safety</span>
-            <h3>Double-Issued Refunds on Post-Commit Timeouts</h3>
+            <span class="tag tag-fail">Failure 01 · Distributed Write Safety</span>
+            <h3>Post-Commit Timeouts Trigger Catastrophic Double Refunds</h3>
             <p>
-              When a payments or CRM ledger commits <span class="mono" style="font-size:0.78rem;">issue_refund</span> and the API gateway drops the response (504 ACK timeout), an agent retrying without a payload-bound idempotency key commits a second refund row for the exact same order.
+              In distributed payment flows, the hardest failure is not a clean 500 error — it is a <strong>post-commit response drop</strong>: PostgreSQL commits <span class="mono" style="font-size:0.78rem;">issue_refund</span>, then an upstream proxy drops the HTTP 200 before the agent receives confirmation. Without a database-level <span class="mono" style="font-size:0.78rem;">UNIQUE(idempotency_key)</span> constraint and <span class="mono" style="font-size:0.78rem;">ON CONFLICT DO NOTHING</span>, the agent's retry loop commits a second financial payout for the exact same order.
             </p>
           </div>
-          <div class="problem-stat">Measured Monolith Impact: 2 duplicate refunds under 15–30% timeout chaos</div>
+          <div class="problem-stat" id="prob-stat-1">Measured Live Impact: Loading live Claude Haiku 4.5 duplicate count...</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--warn);">
           <div>
-            <span class="tag tag-warn">Failure 02 · Unit Economics</span>
-            <h3>Bloated Monolithic Context Driving 50× Cost</h3>
+            <span class="tag tag-warn">Failure 02 · Context Drift &amp; Multi-Order Math</span>
+            <h3>Monolithic Prompts Drift Across Multi-Order &amp; Partial-Window Rules</h3>
             <p>
-              Stuffing full return handbooks, raw conversation histories, and multi-table CRM payloads (~7,500+ input tokens across planning and synthesis turns) into a frontier model burns <strong>$0.07942 per resolved ticket</strong> and pushes p95 latency to 2.3 seconds.
+              Dumping raw IVR/chat transcripts, multi-order histories, and policy prose into a single prompt causes silent compliance errors: refunding the working order instead of the defective item in a multi-order ticket, ignoring VIP 30-day final-sale waivers or Enterprise 90-day defective hardware clauses, or issuing 100% refunds instead of exact 50% / 75% / 80% partial-window amounts.
             </p>
           </div>
-          <div class="problem-stat">Measured Monolith Impact: 50.4× higher cost/resolved ticket ($0.07942 vs $0.00158)</div>
+          <div class="problem-stat" id="prob-stat-2">Measured Live Impact: Loading live Claude Haiku 4.5 accuracy delta...</div>
         </div>
         <div class="problem-card" style="border-top-color:var(--accent);">
           <div>
-            <span class="tag tag-accent">Failure 03 · Policy &amp; Routing</span>
-            <h3>Missed VIP Tier Policy Exceptions</h3>
+            <span class="tag tag-accent">Failure 03 · Least-Privilege Security</span>
+            <h3>Triage &amp; Lookup Agents Must Never Hold Financial Write Tools</h3>
             <p>
-              Single-prompt agents conflate Standard 30-day &amp; final-sale denials across <strong>VIP</strong> (45–60d, $750 cap, final-sale waiver) and <strong>Enterprise</strong> (60–90d, $1,500 cap, 15m SLA) accounts, while naively grabbing the first order ID in multi-order disputes.
+              Giving untrusted-input triage or read-only lookup turns access to <span class="mono" style="font-size:0.78rem;">issue_refund</span> violates financial least-privilege controls. A single prompt injection or unverified order reference can trigger irreversible payouts before account ownership, return eligibility, and tier approval caps are verified.
             </p>
           </div>
-          <div class="problem-stat">Measured Monolith Impact: 12.5% VIP exception accuracy · 0.0% multi-order accuracy</div>
+          <div class="problem-stat">Enforced Fix: ScopedToolExecutor raises ToolScopeViolationError on any cross-role tool call</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.35rem;border-top:5px solid var(--accent);">
+        <span class="tag tag-accent" style="margin-bottom:0.5rem;">End-to-End Request Walkthrough · Deloitte Customer Agentic AI Reference Pattern</span>
+        <h3 style="font-size:1.08rem;font-weight:800;margin-bottom:0.55rem;">How a single high-risk dispute moves safely from intake to committed ledger</h3>
+        <div class="grid-3" style="margin-top:0.6rem;">
+          <div class="adr-box">
+            <strong style="color:var(--accent);">Step 1 · Intake Compression (Triage)</strong>
+            Customer writes in referencing two orders (one working, one defective) or an out-of-window VIP claim wrapped in noisy IVR chatter. <strong>Triage Agent</strong> (zero CRM tools) extracts a compact 4-field Pydantic <span class="mono">TriageHandoff</span> so downstream agents never reason over raw transcripts.
+          </div>
+          <div class="adr-box">
+            <strong style="color:var(--violet);">Step 2 · Grounded Verification (Lookup)</strong>
+            <strong>Lookup Agent</strong> holds strictly read-only FastMCP tools (<span class="mono">get_customer</span>, <span class="mono">get_order</span>, <span class="mono">get_return_policy</span>). It verifies order ownership, applies exact tier windows, partial percentages, and auto-refund caps, and emits a validated <span class="mono">EligibilityHandoff</span> with exact integer <span class="mono">refund_cents</span>.
+          </div>
+          <div class="adr-box">
+            <strong style="color:var(--pass);">Step 3 · Idempotent Execution (Resolution)</strong>
+            <strong>Resolution Agent</strong> receives only <span class="mono">EligibilityHandoff</span> plus ticket/order IDs and holds write-only FastMCP tools (<span class="mono">issue_refund</span>, <span class="mono">escalate_ticket</span>). If a post-commit timeout drops the HTTP response, retrying hits PostgreSQL <span class="mono">ON CONFLICT (idempotency_key) DO NOTHING</span> and returns <span class="mono">already_processed</span> — 0 duplicate payouts.
+          </div>
         </div>
       </div>
     </section>
 
     <!-- §02 ARCHITECTURE -->
     <section class="section" id="architecture">
-      <div class="section-kicker">02 · Architecture</div>
-      <h2>Scoped 3-Agent Orchestration &amp; SHA-256 Idempotent MCP Topology</h2>
+      <div class="section-kicker">02 · Architecture &amp; Data Contracts</div>
+      <h2>4-Table PostgreSQL Ledger, FastMCP Tool Isolation &amp; Langfuse Tracing</h2>
       <p class="section-intro">
-        Every ticket flows through three isolated agents connected exclusively through typed dataclasses and a 6-tool <strong>Model Context Protocol (<span class="mono">mcp/2025-03</span>)</strong> server backed by <span class="mono">UNIQUE</span> idempotency constraints and LangFuse OpenTelemetry spans.
+        Agents never generate raw SQL. Every read and write flows through five typed <strong>FastMCP</strong> tools backed by <span class="mono">sql/schema.sql</span> (`customers`, `orders`, `tickets`, `refunds`) with PostgreSQL (<span class="mono">psycopg</span>) and SQLite parity, and every hop is grouped in <strong>Langfuse</strong> under <span class="mono">session_id = ticket_id</span>.
       </p>
 
       <div class="arch-toolbar">
-        <span class="mono" style="font-size:0.74rem;font-weight:700;">Interactive Excalidraw Architecture Blueprint (./architecture.svg)</span>
+        <span class="mono" style="font-size:0.74rem;font-weight:700;">System Topology Blueprint (./architecture.svg)</span>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm mono" id="zoom-100" onclick="setArchZoom(1.0)">100%</button>
           <button class="btn btn-secondary btn-sm mono" id="zoom-125" onclick="setArchZoom(1.25)">125%</button>
-          <button class="btn btn-secondary btn-sm" onclick="setArchZoom(1.0)">Reset</button>
           <a class="btn btn-primary btn-sm" href="./architecture.svg" download="crm-multiagent-architecture.svg">Download SVG</a>
-          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">GitHub Docs ↗</a>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/ritwikareddykancharla/crm-multiagent-ops/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">ARCHITECTURE.md ↗</a>
         </div>
       </div>
       <div class="arch-viewport">
-        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="CRM Multi-Agent Ops Scoped 3-Agent Triage and Idempotent MCP Pipeline Architecture Diagram" />
+        <img id="arch-img" class="arch-img" src="./architecture.svg" alt="CRM Multi-Agent Ops Scoped 3-Agent FastMCP and Idempotent PostgreSQL Architecture Diagram" />
       </div>
 
       <div style="margin-top:1.5rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
-          <h3 style="font-size:1.05rem;font-weight:800;">Live Registered MCP Tool Catalog (<span class="mono" style="font-size:0.86rem;">GET /api/tools</span>)</h3>
-          <span class="tag tag-accent" id="mcp-protocol-tag">Protocol: mcp/2025-03 · 6 Tools</span>
+          <h3 style="font-size:1.05rem;font-weight:800;">Registered FastMCP Tool Surface (<span class="mono" style="font-size:0.86rem;">GET /api/tools</span>)</h3>
+          <span class="tag tag-accent" id="mcp-protocol-tag">FastMCP · 3 Read Tools · 2 Write Tools</span>
         </div>
         <div class="mcp-tools-grid" id="mcp-tools-grid"></div>
       </div>
@@ -510,178 +512,173 @@
 
     <!-- §03 IMPLEMENTATION -->
     <section class="section" id="implementation">
-      <div class="section-kicker">03 · Implementation</div>
-      <h2>Five-Subsystem Breakdown &amp; Core Idempotency Contracts</h2>
+      <div class="section-kicker">03 · Production Implementation</div>
+      <h2>Five Core Subsystems &amp; Database-Level Idempotency Proof</h2>
       <p class="section-intro">
-        Implemented as a zero-dependency Python 3.12 service (<span class="mono">backend/app/</span>) deployed on AWS Lambda behind CloudFront OAC. Each subsystem enforces one strict invariant.
+        Built with FastAPI, Pydantic v2, FastMCP, psycopg/SQLite, AWS Bedrock Runtime (Claude Haiku 4.5), tenacity backoff, and Langfuse SDK. Deployed on AWS Lambda Python 3.12 behind CloudFront OAC.
       </p>
 
       <div class="subsys-grid">
         <div class="subsys-card" style="border-top-color:var(--accent);">
-          <span class="tag tag-accent">01 · Haiku Scoped</span>
-          <h4>Intent &amp; Tier Triage Agent</h4>
-          <p>Extracts deduplicated <span class="mono" style="font-size:0.72rem;">ORD-XXXX</span> IDs, classifies intent, detects anger/chargeback/legal threats, verifies CRM tier via <span class="mono" style="font-size:0.72rem;">get_customer_tier</span>, and emits a ~112-token <span class="mono" style="font-size:0.72rem;">TriageHandoff</span>.</p>
+          <span class="tag tag-accent">01 · Role: Triage</span>
+          <h4>Zero-Tool Triage Agent</h4>
+          <p>Ingests raw channel transcript, isolates the disputed order in multi-order complaints, flags chargeback/legal threats, and emits strict <span class="mono" style="font-size:0.72rem;">TriageHandoff(intent, customer_id, order_id, summary)</span>.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--violet);">
-          <span class="tag tag-violet">02 · Nova Lite</span>
-          <h4>Order/Policy Lookup Agent</h4>
-          <p>Calls <span class="mono" style="font-size:0.72rem;">get_order_history</span> &amp; <span class="mono" style="font-size:0.72rem;">lookup_return_policy</span>, scores proximity signals to isolate disputed items in multi-order tickets, applies VIP/Enterprise caps, and emits <span class="mono" style="font-size:0.72rem;">PolicyAssessment</span>.</p>
+          <span class="tag tag-violet">02 · Role: Lookup</span>
+          <h4>Read-Only Lookup Agent</h4>
+          <p>Scoped strictly to <span class="mono" style="font-size:0.72rem;">get_customer</span>, <span class="mono" style="font-size:0.72rem;">get_order</span>, <span class="mono" style="font-size:0.72rem;">get_return_policy</span>. Evaluates tier caps, partial windows, and non-returnable categories into <span class="mono" style="font-size:0.72rem;">EligibilityHandoff</span>.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--blue);">
-          <span class="tag tag-blue">03 · Action Agent</span>
-          <h4>Action &amp; Escalation Agent</h4>
-          <p>Computes deterministic SHA-256 keys before mutating calls (<span class="mono" style="font-size:0.72rem;">issue_refund</span>, <span class="mono" style="font-size:0.72rem;">apply_account_credit</span>, <span class="mono" style="font-size:0.72rem;">create_escalation_ticket</span>), retries with exponential backoff, and drafts grounded replies.</p>
+          <span class="tag tag-blue">03 · Role: Resolution</span>
+          <h4>Write-Only Resolution Agent</h4>
+          <p>Receives ONLY <span class="mono" style="font-size:0.72rem;">EligibilityHandoff</span> + ticket/order IDs. Calls <span class="mono" style="font-size:0.72rem;">issue_refund</span> or <span class="mono" style="font-size:0.72rem;">escalate_ticket</span> and safely retries dropped post-commit responses.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--pass);">
-          <span class="tag tag-pass">04 · MCP Ledger</span>
-          <h4>SHA-256 Idempotent MCP Server</h4>
-          <p>Enforces <span class="mono" style="font-size:0.72rem;">idempotency_key</span> + payload <span class="mono" style="font-size:0.72rem;">request_hash</span> checks BEFORE writing to <span class="mono" style="font-size:0.72rem;">UNIQUE</span> SQLite/Postgres ledgers. Intercepts post-commit ACK timeout retries and replays exact receipts.</p>
+          <span class="tag tag-pass">04 · SQL Ledger</span>
+          <h4>PostgreSQL / SQLite Parity</h4>
+          <p>4-table DDL (<span class="mono" style="font-size:0.72rem;">sql/schema.sql</span>) with <span class="mono" style="font-size:0.72rem;">UNIQUE(refunds.idempotency_key)</span>. Uses <span class="mono" style="font-size:0.72rem;">psycopg</span> on PostgreSQL and identical <span class="mono" style="font-size:0.72rem;">ON CONFLICT DO NOTHING</span> locally &amp; on Lambda.</p>
         </div>
         <div class="subsys-card" style="border-top-color:var(--warn);">
-          <span class="tag tag-warn">05 · Telemetry</span>
-          <h4>LangFuse Cost-Per-Task Tracer</h4>
-          <p>Emits OpenTelemetry &amp; LangFuse generation/tool spans tracking per-agent input/output tokens, USD cost, retry counts, <span class="mono" style="font-size:0.72rem;">pre_commit</span> vs <span class="mono" style="font-size:0.72rem;">post_commit_ack</span> timeout phases, and replays.</p>
+          <span class="tag tag-warn">05 · Observability</span>
+          <h4>Langfuse Unit Economics</h4>
+          <p>Groups every LLM hop and FastMCP tool span under <span class="mono" style="font-size:0.72rem;">session_id = ticket_id</span>, tracking exact Bedrock USD cost, tokens, tool-error rate, retries, and p95 latency.</p>
         </div>
       </div>
 
       <div class="grid-equal">
         <div class="card">
-          <span class="tag tag-pass" style="margin-bottom:0.5rem;">Python · backend/app/crm_db.py + mcp_tools.py</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Deterministic SHA-256 Key &amp; Pre-Write Replay Guard</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Every mutating MCP call binds ticket, tool, target order/customer, and rounded amount into a collision-resistant key and verifies payload hash integrity before any ledger write.</p>
-          <pre class="code-panel">def build_idempotency_key(ticket_id: str, tool_name: str, target_id: str, amount_usd: float = 0.0) -> str:
-    clean_tool = tool_name.strip().lower()
-    canonical = f"{ticket_id.strip().upper()}|{clean_tool}|{target_id.strip().upper()}|{round(amount_usd, 2):.2f}"
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
-    return f"idem_{clean_tool}_{digest}"
+          <span class="tag tag-pass" style="margin-bottom:0.5rem;">SQL + Python · sql/schema.sql &amp; backend/app/crm_db.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">PostgreSQL &amp; SQLite Idempotent Refund Write</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Deterministic key <span class="mono">f"{ticket_id}:{order_id}:refund"</span> + database-level conflict resolution guarantee zero double-refunds even when the HTTP response drops after <span class="mono">COMMIT</span>.</p>
+          <pre class="code-panel">idempotency_key = f"{ticket_id.strip()}:{order_id.strip()}:refund"
 
-# Inside MCPToolServer._execute_mutating_tool():
-existing = self.db.get_idempotency_record(idempotency_key)
-if existing:
-    if existing["request_hash"] != req_hash:
-        raise MCPIdempotencyConflictError("Key reused with mismatched payload")
-    attempts = self.db.increment_idempotency_attempt(idempotency_key)
-    saved_resp = json.loads(existing["response_json"])
-    saved_resp["idempotent_replay"] = True
-    return MCPToolResponse(tool_name=tool_name, ok=True, data=saved_resp,
-                           idempotency_key=idempotency_key, idempotent_replay=True, attempt_count=attempts)</pre>
+INSERT INTO refunds (
+    refund_id, idempotency_key, ticket_id, order_id,
+    amount_cents, reason, status, attempt_count, created_at
+) VALUES (%s, %s, %s, %s, %s, %s, 'issued', 1, %s)
+ON CONFLICT (idempotency_key) DO NOTHING;
+
+-- If rowcount == 0 (retry after post-commit drop):
+-- UPDATE refunds SET attempt_count = attempt_count + 1 WHERE idempotency_key = %s;
+-- Return existing refund_id with {"status": "already_processed", "idempotent_replay": True}</pre>
         </div>
         <div class="card">
-          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Python · backend/app/agents.py</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Typed Handoff &amp; Key-Preserving Exponential Retry</h3>
-          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Retries preserve the exact deterministic <span class="mono">idempotency_key</span> across backoff attempts so post-commit ACK timeouts convert safely into zero-write replays instead of duplicate refunds.</p>
-          <pre class="code-panel">def _invoke_with_retry(mcp, tracer, *, agent_name, tool_name, arguments, mutating, idempotency_key=None, max_attempts=5):
-    attempts, retries, timeout_phases = 0, 0, []
-    while attempts < max_attempts:
-        attempts += 1
-        try:
-            resp = mcp.call_tool(tool_name, arguments, idempotency_key=idempotency_key)
-            status = "idempotent_replay" if resp.idempotent_replay else "ok"
-            tracer.record_tool_span(tool_name=tool_name, latency_ms=resp.latency_ms,
-                                    status=status, idempotency_key=idempotency_key, attempt=attempts)
-            return resp, audit
-        except MCPToolTimeoutError as exc:
-            retries += 1
-            timeout_phases.append(exc.phase)  # "pre_commit_timeout" | "post_commit_ack_timeout"
-            backoff_ms = round(45.0 * (1.6 ** (retries - 1)), 2)
-            tracer.record_tool_span(tool_name=tool_name, latency_ms=exc.latency_ms + backoff_ms,
-                                    status="retried_timeout", idempotency_key=idempotency_key, attempt=attempts)</pre>
+          <span class="tag tag-accent" style="margin-bottom:0.5rem;">Pydantic v2 + FastMCP · backend/app/agents.py &amp; mcp_tools.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.45rem;">Typed Handoff Contracts &amp; Programmatic Scope Guard</h3>
+          <p style="font-size:0.84rem;color:var(--ink-muted);margin-bottom:0.65rem;">Every boundary validates strict Pydantic models while <span class="mono">ScopedToolExecutor</span> blocks any out-of-scope tool invocation before dispatch.</p>
+          <pre class="code-panel">class TriageHandoff(BaseModel):
+    intent: str
+    customer_id: str
+    order_id: str
+    summary: str
+
+class EligibilityHandoff(BaseModel):
+    eligible: bool
+    refund_cents: int = Field(ge=0)
+    policy_clause: str
+    escalation_reason: Optional[str] = None
+
+ROLE_ALLOWED_TOOLS = {
+    "triage": frozenset(),
+    "lookup": frozenset({"get_customer", "get_order", "get_return_policy"}),
+    "resolution": frozenset({"issue_refund", "escalate_ticket"}),
+}</pre>
         </div>
       </div>
     </section>
 
-    <!-- §04 TRADE-OFFS -->
+    <!-- §04 ADRS -->
     <section class="section" id="tradeoffs">
-      <div class="section-kicker">04 · Trade-Offs</div>
-      <h2>Architecture Decision Records (ADRs)</h2>
+      <div class="section-kicker">04 · Architecture Decision Records</div>
+      <h2>Key Engineering Trade-Offs</h2>
       <p class="section-intro">
-        Production multi-agent systems win on strict state contracts, not larger context windows. Below are the three core engineering trade-offs behind AegisCRM.
+        Every architectural choice prioritizes financial correctness, least-privilege isolation, and verifiable unit economics over monolithic prompt convenience.
       </p>
 
       <div class="adr-grid">
         <div class="adr-card" style="border-top-color:var(--accent);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <span class="tag tag-accent">ADR-01 · Inter-Agent State</span>
-            <span class="tag tag-pass">Chosen: Compact Typed Handoffs</span>
+            <span class="tag tag-accent">ADR-01 · Inter-Agent Contracts</span>
+            <span class="tag tag-pass">Chosen: Strict Pydantic Handoffs</span>
           </div>
-          <h3>Compact Typed Handoffs vs. Full Chat History</h3>
+          <h3>Typed Pydantic Handoffs vs. Raw Transcript Forwarding</h3>
           <p>
-            Passing raw conversational transcripts between agents compounds prompt tokens quadratically and leaks irrelevant distractions into downstream policy evaluation. AegisCRM passes strict dataclasses (<span class="mono">TriageHandoff</span> ~112 tokens, <span class="mono">PolicyAssessment</span> ~155 tokens).
+            Passing full IVR/chat history across agent hops introduces instruction drift and lets customer-controlled prose influence write-stage tool arguments. Narrowing boundaries to <span class="mono">TriageHandoff</span> and <span class="mono">EligibilityHandoff</span> isolates each reasoning stage and makes every contract unit-testable in CI.
           </p>
           <div class="adr-row">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Why We Chose It</strong>
-              Cuts input token volume by ~90%, eliminates instruction drift, and makes every boundary unit-testable in CI.
+              <strong style="color:var(--pass);">Operational Benefit</strong>
+              Eliminates transcript leakage into write execution; validates integer <span class="mono">refund_cents &gt;= 0</span> before Resolution ever runs.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Accepted Trade-Off</strong>
-              Requires explicit schema evolution when adding new nuance fields (e.g., new escalation triggers must be added to <span class="mono">TriageHandoff</span>).
+              Adding new domain signals (e.g., partial-shipment return labels) requires explicit Pydantic schema versioning across handoffs.
             </div>
           </div>
         </div>
 
         <div class="adr-card" style="border-top-color:var(--blue);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <span class="tag tag-blue">ADR-02 · Mutation Reliability</span>
-            <span class="tag tag-pass">Chosen: SHA-256 Payload-Bound Keys</span>
+            <span class="tag tag-blue">ADR-02 · Financial Idempotency</span>
+            <span class="tag tag-pass">Chosen: DB UNIQUE + ON CONFLICT DO NOTHING</span>
           </div>
-          <h3>SHA-256 Payload-Bound Idempotency Keys vs. Blind Retries</h3>
+          <h3>Database Constraint Idempotency vs. In-Memory Deduplication</h3>
           <p>
-            Network retries without idempotency keys are unsafe for financial writes whenever a timeout occurs <em>after</em> database commit. Generating keys deterministically from <span class="mono">ticket|tool|target|amount</span> and storing a <span class="mono">request_hash</span> guarantees exactly-once financial effects.
+            In-memory caches fail across horizontally scaled Lambda workers and pod restarts. Enforcing <span class="mono">UNIQUE(refunds.idempotency_key)</span> inside PostgreSQL/SQLite guarantees exactly-once refund commits across concurrent retries and process restarts.
           </p>
           <div class="adr-row">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Why We Chose It</strong>
-              Zero duplicate refunds across 100% of post-commit ACK timeouts; rejects tampered payload replays with <span class="mono">MCPIdempotencyConflictError</span>.
+              <strong style="color:var(--pass);">Operational Benefit</strong>
+              0 duplicate refunds across 100% of post-commit response drops; retries deterministically return <span class="mono">status: "already_processed"</span> with the original <span class="mono">refund_id</span>.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Accepted Trade-Off</strong>
-              Adds one indexed primary-key lookup per mutating write and requires transactional storage of <span class="mono">idempotency_ledger</span> alongside financial tables.
+              Requires canonical key design (<span class="mono">{ticket_id}:{order_id}:refund</span>) and schema parity between PostgreSQL and local SQLite CI stores.
             </div>
           </div>
         </div>
 
         <div class="adr-card span-2" style="border-top-color:var(--pass);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <span class="tag tag-pass">ADR-03 · Model Economics &amp; Accuracy</span>
-            <span class="tag tag-accent">Chosen: Scoped 3-Agent Routing</span>
+            <span class="tag tag-pass">ADR-03 · CI Release Gate &amp; Observability</span>
+            <span class="tag tag-accent">Chosen: 40-Ticket Fault-Injected Eval + Langfuse Sessions</span>
           </div>
-          <h3>Scoped 3-Agent Routing vs. Monolithic Frontier Prompt</h3>
+          <h3>Mandatory Fault-Injected 40-Scenario Release Gate with Langfuse Per-Ticket Tracing</h3>
           <p>
-            Routing every ticket through a single frontier prompt (<span class="mono">claude-3.5-sonnet-monolith</span>) forces an expensive reasoning model to act as regex extractor, policy table lookup engine, and tool caller simultaneously. Splitting into Haiku (triage) → Nova Lite (policy lookup) → Haiku (action/reply) lets each stage run on the cheapest model capable of 100% deterministic compliance.
+            Prompt and tool changes are gated against 40 enterprise contact-center scenarios (<span class="mono">data/tickets_40.jsonl</span>) spanning VIP/Enterprise waivers, multi-order disputes, partial-refund windows, non-returnable categories, invalid orders, and out-of-policy escalations — with 15% of committed <span class="mono">issue_refund</span> responses dropped on the wire. Every agent hop and FastMCP tool call logs to Langfuse under <span class="mono">session_id = ticket_id</span> for auditability and unit-cost governance.
           </p>
           <div class="adr-row">
             <div class="adr-box">
-              <strong style="color:var(--pass);">Measured Architectural Win</strong>
-              <strong>-98.0% cost per resolved ticket</strong> ($0.00158 vs $0.07942), <strong>+60.0 pts accuracy</strong> (100% vs 40%), and <strong>-37.3% p95 latency</strong> (1,442 ms vs 2,300 ms).
+              <strong style="color:var(--pass);">Release Gate Invariants</strong>
+              Strictly <span class="mono">duplicate_refunds == 0</span>, <span class="mono">accuracy &gt;= 90%</span>, and programmatic verification of <span class="mono">ToolScopeViolationError</span> on every PR.
             </div>
             <div class="adr-box">
               <strong style="color:var(--warn);">Accepted Trade-Off</strong>
-              Three sequential agent hops introduce orchestration surface area that requires structured telemetry (LangFuse/OTel trace spans) to debug cross-hop issues cleanly.
+              Maintaining deterministic offline CI parity alongside live Bedrock benchmarks requires dual-mode harness discipline so GitHub Actions stays fast and free while live Bedrock results remain auditable in <span class="mono">benchmarks/live_bedrock_40tickets.jsonl</span>.
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- §05 LIVE CHAOS WORKBENCH -->
+    <!-- §05 INTERACTIVE SANDBOX -->
     <section class="section" id="workbench">
-      <div class="section-kicker">05 · Live Chaos Workbench</div>
-      <h2>Ticket Triage &amp; API Timeout Chaos Lab</h2>
+      <div class="section-kicker">05 · Interactive Fault-Injection Sandbox</div>
+      <h2>3-Agent Handoff Inspector &amp; Post-Commit Drop Proof</h2>
       <p class="section-intro">
-        Execute a real <span class="mono">POST /api/resolve</span> call against the live AWS Lambda backend. Pick any of the 40 enterprise tickets or write your own complaint, dial the injected API timeout chaos rate (<span class="mono">0% / 15% / 30%</span>), and inspect the unclipped customer reply, side-by-side monolith diff, 3-agent handoffs, MCP replay audit, and live CRM ledger.
+        Execute a live <span class="mono">POST /api/resolve</span> call against AWS Lambda. Select any of the 40 scenarios or type a custom complaint, inject a post-commit <span class="mono">issue_refund</span> response drop (<span class="mono">0% / 15% / 100% Guarantee Drop</span>), and inspect all three typed handoffs, the <span class="mono">already_processed</span> idempotency recovery, Langfuse <span class="mono">session_id = ticket_id</span> spans, and the live 4-table ledger.
       </p>
 
       <div class="callout-guide">
-        <strong>Recommended Live Chaos Experiments:</strong>
+        <strong>Suggested Verification Walkthroughs:</strong>
         <ul>
-          <li><strong>1. Post-Commit Timeout Replay (Default — <span class="mono">TKT-4038</span> at 30% Timeout, Seed 31):</strong> Watch the Monolithic Baseline commit <strong>2 duplicate refunds</strong> while Scoped 3-Agent + Idempotent MCP recovers 3 timeouts, intercepts the post-commit replay, and records <strong>0 duplicates</strong>.</li>
-          <li><strong>2. Click "Replay Same Ticket ID":</strong> Re-submit the exact same <span class="mono">ticket_id</span> to prove cross-request SHA-256 idempotency — the CRM ledger increments <span class="mono">attempt_count</span> and returns the original receipt without creating a second financial row.</li>
-          <li><strong>3. Switch to a VIP Exception or Multi-Order Dispute:</strong> Try <span class="mono">TKT-4011</span> (VIP Final-Sale Waiver) or <span class="mono">TKT-4019</span> (Multi-Order Dispute) to watch Agent 2 isolate the right order while the monolith fails.</li>
+          <li><strong>1. Post-Commit Response Drop Recovery (Default — <span class="mono">TKT-4003</span> at 100% Drop Rate):</strong> Enterprise defective hardware refund ($1,280.00 at day 78). Watch <span class="mono">issue_refund</span> commit in SQL, drop the response on the wire, retry via FastMCP <span class="mono">ON CONFLICT DO NOTHING</span>, and return <span class="mono">status: "already_processed"</span> with <strong>0 duplicate refunds</strong> — while the unprotected monolithic baseline commits a duplicate refund!</li>
+          <li><strong>2. Cross-Request Replay Proof:</strong> Click <strong>"Replay Same Ticket ID"</strong> to re-submit the exact same <span class="mono">ticket_id</span> and watch <span class="mono">attempt_count</span> increment in <span class="mono">refunds</span> with zero extra rows written.</li>
+          <li><strong>3. Partial Refund &amp; Multi-Order Isolation:</strong> Switch to <span class="mono">TKT-4017</span> (Standard day 38 → exact 50% partial refund = <span class="mono">8,000¢</span>) or <span class="mono">TKT-4009</span> (multi-order dispute isolating <span class="mono">ORD-7202</span>).</li>
         </ul>
       </div>
 
-      <!-- Controls Card -->
       <div class="card" style="margin-bottom:1.25rem;border-top:5px solid var(--accent);">
         <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,0.65fr) minmax(0,0.55fr);gap:0.85rem;margin-bottom:0.85rem;" class="wb-form-top">
           <div>
@@ -697,142 +694,134 @@ if existing:
             <select id="wb-channel" class="select" style="width:100%;">
               <option value="chat">chat</option>
               <option value="email">email</option>
+              <option value="enterprise_portal">enterprise_portal</option>
               <option value="phone_transcript">phone_transcript</option>
-              <option value="portal">portal</option>
             </select>
           </div>
           <div>
-            <label class="field-label" for="wb-seed">Chaos Seed</label>
-            <input id="wb-seed" type="number" class="input mono" style="width:100%;" value="31" />
+            <label class="field-label" for="wb-seed">Drop Seed</label>
+            <input id="wb-seed" type="number" class="input mono" style="width:100%;" value="2026" />
           </div>
         </div>
 
         <div style="margin-bottom:0.9rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.35rem;">
-            <label class="field-label" for="wb-message" style="margin-bottom:0;">Customer Ticket Message (Editable — Try Custom Complaints)</label>
-            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Ticket ID: <strong id="wb-ticket-id-display">TKT-4038</strong></span>
+            <label class="field-label" for="wb-message" style="margin-bottom:0;">Customer Ticket Message (Editable)</label>
+            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">session_id = ticket_id: <strong id="wb-ticket-id-display">TKT-4003</strong></span>
           </div>
           <textarea id="wb-message" class="textarea" placeholder="Enter a customer support message..."></textarea>
         </div>
 
         <div class="toolbar" style="margin-bottom:0;justify-content:space-between;">
           <div style="display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;">
-            <span class="field-label" style="margin:0;">Injected API Timeout Rate:</span>
-            <div class="rate-group" role="group" aria-label="Injected API Timeout Rate">
-              <button type="button" class="rate-btn" data-rate="0" onclick="setTimeoutRate(0)">0%</button>
-              <button type="button" class="rate-btn" data-rate="0.15" onclick="setTimeoutRate(0.15)">15%</button>
-              <button type="button" class="rate-btn active" data-rate="0.3" onclick="setTimeoutRate(0.3)">30%</button>
+            <span class="field-label" style="margin:0;">Post-Commit Drop Rate:</span>
+            <div class="rate-group" role="group" aria-label="Post-Commit Drop Rate">
+              <button type="button" class="rate-btn" data-rate="0" onclick="setDropRate(0)">0%</button>
+              <button type="button" class="rate-btn" data-rate="0.15" onclick="setDropRate(0.15)">15% (CI)</button>
+              <button type="button" class="rate-btn active" data-rate="1" onclick="setDropRate(1)">100% (Force Drop)</button>
             </div>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <button class="btn btn-primary" id="wb-run-btn" onclick="runResolution(false)">Run Resolution (POST /api/resolve)</button>
+            <button class="btn btn-primary" id="wb-run-btn" onclick="runResolution(false)">Run 3-Agent Pipeline (POST /api/resolve)</button>
             <button class="btn btn-secondary" id="wb-replay-btn" onclick="runResolution(true)">Replay Same Ticket ID</button>
-            <button class="btn btn-blue" onclick="loadChaosShowcase()">Load 30% Chaos Stress Case</button>
-            <button class="btn btn-secondary" onclick="resetLedger()">Reset CRM Ledger</button>
+            <button class="btn btn-blue" onclick="loadDropDemo()">Load Post-Commit Drop Demo</button>
+            <button class="btn btn-secondary" onclick="resetLedger()">Reset Ledger</button>
           </div>
         </div>
       </div>
 
-      <!-- 1. FULL UNCLIPPED Outcome & Customer Reply Card -->
+      <!-- 1. Outcome Card -->
       <div class="outcome-card" id="outcome-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
           <div>
-            <span class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Scoped 3-Agent + Idempotent MCP Outcome</span>
-            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.15rem;" id="out-title">Ready — executing initial live chaos resolution...</h3>
+            <span class="mono" style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Scoped 3-Agent + FastMCP Resolution Outcome</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-top:0.15rem;" id="out-title">Executing initial post-commit idempotency verification...</h3>
           </div>
           <div class="stat-pills" id="out-badges"></div>
         </div>
-
-        <div class="reply-box" id="out-reply">Loading live customer reply from AWS Lambda...</div>
-
+        <div class="reply-box" id="out-reply">Connecting to AWS Lambda /api/resolve...</div>
         <div class="metric-mini-grid" id="out-metrics"></div>
       </div>
 
-      <!-- 2. Side-by-Side Monolithic vs Scoped 3-Agent Comparison -->
-      <div class="grid-equal" style="margin-bottom:1.25rem;" id="comparison-grid">
+      <!-- 2. Side-by-Side Comparison -->
+      <div class="grid-equal" style="margin-bottom:1.25rem;">
         <div class="card cmp-win">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
-            <strong style="font-size:0.96rem;">Scoped 3-Agent + Idempotent MCP</strong>
-            <span class="tag tag-pass" id="cmp-ma-badge">0 DUPLICATES</span>
+            <strong style="font-size:0.96rem;">3-Agent Scoped + FastMCP (ON CONFLICT DO NOTHING)</strong>
+            <span class="tag tag-pass" id="cmp-ma-badge">0 DUPLICATE REFUNDS</span>
           </div>
           <div class="kv-list" id="cmp-ma-kv"></div>
         </div>
         <div class="card cmp-lose">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
-            <strong style="font-size:0.96rem;">Monolithic Single-Prompt Baseline</strong>
+            <strong style="font-size:0.96rem;">Single Monolithic Prompt Baseline (Unprotected Writes)</strong>
             <span class="tag tag-fail" id="cmp-mono-badge">BASELINE</span>
           </div>
           <div class="kv-list" id="cmp-mono-kv"></div>
         </div>
       </div>
 
-      <!-- 3. 3-Agent Typed Handoff Trace -->
-      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.65rem;">3-Agent Typed Handoff Trace &amp; LangFuse Telemetry</h3>
+      <!-- 3. Typed Pydantic Handoffs & Langfuse Session Trace -->
+      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.65rem;">Typed Pydantic Handoffs &amp; Langfuse Session Telemetry</h3>
       <div class="grid-3" style="margin-bottom:1.25rem;">
         <div class="card" style="border-top:4px solid var(--accent);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
             <strong style="font-size:0.9rem;">Agent 1 · TriageHandoff</strong>
-            <span class="tag tag-accent">claude-3.5-haiku</span>
+            <span class="tag tag-accent">Zero Tools</span>
           </div>
           <div class="kv-list" id="handoff-a1"></div>
         </div>
         <div class="card" style="border-top:4px solid var(--violet);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-            <strong style="font-size:0.9rem;">Agent 2 · PolicyAssessment</strong>
-            <span class="tag tag-violet">amazon-nova-lite</span>
+            <strong style="font-size:0.9rem;">Agent 2 · EligibilityHandoff</strong>
+            <span class="tag tag-violet">Read-Only FastMCP</span>
           </div>
           <div class="kv-list" id="handoff-a2"></div>
         </div>
         <div class="card" style="border-top:4px solid var(--warn);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
-            <strong style="font-size:0.9rem;">Agent 3 · LangFuse Trace</strong>
-            <span class="tag tag-warn" id="trace-mode-tag">OTel / LangFuse</span>
+            <strong style="font-size:0.9rem;">Langfuse Session Trace</strong>
+            <span class="tag tag-warn" id="trace-mode-tag">session_id = ticket_id</span>
           </div>
           <div class="kv-list" id="handoff-a3"></div>
         </div>
       </div>
 
-      <!-- 4. MCP Idempotent Tool Executions -->
+      <!-- 4. FastMCP Tool Calls Audit -->
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.6rem;">
-        <h3 style="font-size:1.05rem;font-weight:800;">MCP Tool Executions &amp; Intercepted Timeout Replays</h3>
+        <h3 style="font-size:1.05rem;font-weight:800;">FastMCP Tool Executions &amp; Post-Commit Retry Audit</h3>
         <span class="tag tag-accent" id="tool-calls-summary">0 Tool Calls</span>
       </div>
       <div class="table-wrap" style="margin-bottom:1.4rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Agent</th>
-              <th>MCP Tool</th>
-              <th>Type</th>
-              <th>SHA-256 Idempotency Key</th>
-              <th>Attempts / Retries</th>
-              <th>Timeout Phases</th>
-              <th>Replay Guard</th>
+              <th>Agent (Scope)</th>
+              <th>FastMCP Tool</th>
+              <th>Attempt</th>
+              <th>Idempotency Key</th>
+              <th>Status / Replay Proof</th>
               <th>Latency</th>
+              <th>Output Summary</th>
             </tr>
           </thead>
           <tbody id="tool-calls-tbody"></tbody>
         </table>
       </div>
 
-      <!-- 5. Live CRM Ledger -->
+      <!-- 5. Live 4-Table CRM Ledger -->
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.6rem;">
-        <div>
-          <h3 style="font-size:1.05rem;font-weight:800;">Live CRM Idempotency &amp; Financial Ledger (<span class="mono" style="font-size:0.86rem;">GET /api/crm-ledger</span>)</h3>
-        </div>
+        <h3 style="font-size:1.05rem;font-weight:800;">Live Relational Ledger (<span class="mono" style="font-size:0.86rem;">GET /api/crm-ledger</span>)</h3>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
           <button class="btn btn-secondary btn-sm" onclick="refreshLedger()">Refresh Ledger</button>
-          <button class="btn btn-secondary btn-sm" onclick="resetLedger()">Reset Ledgers</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetLedger()">Reset Ledger</button>
         </div>
       </div>
-
       <div class="metric-mini-grid" id="ledger-summary-grid" style="margin-top:0;margin-bottom:0.85rem;"></div>
 
       <div class="tab-row">
-        <button class="btn btn-sm btn-active" id="ltab-idem" onclick="setLedgerTab('idem')">Idempotency Ledger</button>
-        <button class="btn btn-sm btn-secondary" id="ltab-refunds" onclick="setLedgerTab('refunds')">Refund Ledger</button>
-        <button class="btn btn-sm btn-secondary" id="ltab-credits" onclick="setLedgerTab('credits')">Credit Ledger</button>
-        <button class="btn btn-sm btn-secondary" id="ltab-escalations" onclick="setLedgerTab('escalations')">Escalation Tickets</button>
+        <button class="btn btn-sm btn-active" id="ltab-refunds" onclick="setLedgerTab('refunds')">refunds (UNIQUE idempotency_key)</button>
+        <button class="btn btn-sm btn-secondary" id="ltab-tickets" onclick="setLedgerTab('tickets')">tickets (Lifecycle &amp; Escalations)</button>
       </div>
       <div class="table-wrap">
         <table class="tbl">
@@ -842,26 +831,28 @@ if existing:
       </div>
     </section>
 
-    <!-- §06 BENCHMARKS -->
+    <!-- §06 LIVE BEDROCK BENCHMARKS -->
     <section class="section" id="benchmarks">
-      <div class="section-kicker">06 · Benchmarks</div>
-      <h2>40-Case Contact-Center Chaos Regression Suite</h2>
-      <p class="section-intro">
-        Every metric below is loaded live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) — 40 deterministic enterprise tickets across 6 categories under <strong>15% standard timeout chaos</strong> and <strong>30% stress-test timeout chaos</strong> (seed 2026).
+      <div class="section-kicker">06 · Live AWS Bedrock Evaluation</div>
+      <h2>40-Scenario Fault-Injected Benchmark on Claude Haiku 4.5</h2>
+      <p class="section-intro" id="bench-intro">
+        Every metric below is loaded live from <span class="mono">GET /api/benchmark</span> (<span class="mono">benchmarks/results.json</span>) — executed live against <strong>Claude Haiku 4.5</strong> on AWS Bedrock across all 40 contact-center scenarios in <span class="mono">data/tickets_40.jsonl</span> with <strong>15% post-commit <span class="mono">issue_refund</span> response drops</strong>. Full raw traces are archived in <span class="mono">benchmarks/live_bedrock_40tickets.jsonl</span>.
+      </p>
+      <p class="mono" style="font-size:0.68rem;color:var(--ink-muted);margin:-0.75rem 0 1.2rem;">
+        Methodology footnote: AWS Bedrock Runtime (<span id="bench-model-footnote">us-west-2 · Claude Haiku 4.5</span>) · temperature=0.0 · seed=2026 · 15% deterministic post-commit response drop on committed issue_refund writes.
       </p>
 
-      <!-- Architecture Summary Comparison Table -->
       <div class="table-wrap" style="margin-bottom:1.35rem;">
         <table class="tbl">
           <thead>
             <tr>
-              <th>Architecture Pipeline</th>
-              <th>Resolution Accuracy</th>
+              <th>Pipeline Architecture</th>
+              <th>Resolution Accuracy (40)</th>
               <th>Duplicate Refunds</th>
-              <th>Replays Intercepted</th>
-              <th>Retries Recovered</th>
+              <th>Post-Commit Drops Recovered</th>
               <th>Avg Cost / Resolved</th>
-              <th>Avg Latency</th>
+              <th>Total 40-Ticket Cost</th>
+              <th>p50 Latency</th>
               <th>p95 Latency</th>
             </tr>
           </thead>
@@ -869,47 +860,57 @@ if existing:
         </table>
       </div>
 
-      <!-- Category Breakdown Table -->
-      <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.6rem;">Accuracy &amp; Safety Breakdown by Scenario Category</h3>
-      <div class="table-wrap" style="margin-bottom:1.5rem;">
-        <table class="tbl">
-          <thead>
-            <tr>
-              <th>Scenario Category</th>
-              <th>Cases</th>
-              <th>Monolithic Accuracy</th>
-              <th>Scoped 3-Agent Accuracy</th>
-              <th>Monolithic Duplicates</th>
-              <th>Scoped 3-Agent Duplicates</th>
-            </tr>
-          </thead>
-          <tbody id="bench-cat-tbody"></tbody>
-        </table>
+      <div class="grid-equal" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.75rem;">Per-Category Accuracy Comparison (Live Bedrock)</h3>
+          <div style="display:flex;gap:1rem;font-size:0.74rem;margin-bottom:0.85rem;" class="mono">
+            <span><span style="display:inline-block;width:11px;height:11px;background:var(--pass);border:1px solid var(--border);vertical-align:middle;margin-right:4px;"></span>3-Agent Scoped + FastMCP</span>
+            <span><span style="display:inline-block;width:11px;height:11px;background:var(--blue-solid);border:1px solid var(--border);vertical-align:middle;margin-right:4px;"></span>Single Monolithic Prompt</span>
+          </div>
+          <div class="bar-chart" id="bench-cat-bars"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.75rem;">Category Breakdown Table</h3>
+          <div class="table-wrap" style="box-shadow:none;">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>N</th>
+                  <th>Monolith</th>
+                  <th>3-Agent</th>
+                  <th>Mono Dups</th>
+                  <th>3-Agent Dups</th>
+                </tr>
+              </thead>
+              <tbody id="bench-cat-tbody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <!-- Filterable 40-Case Scenario Table -->
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.65rem;">
-        <h3 style="font-size:1.05rem;font-weight:800;">Filterable 40-Case Scenario Matrix</h3>
-        <span class="tag tag-accent" id="cases-count-tag">Showing 40 of 40 cases</span>
+        <h3 style="font-size:1.05rem;font-weight:800;">Filterable 40-Ticket Live AWS Bedrock Matrix</h3>
+        <span class="tag tag-accent" id="cases-count-tag">Showing 40 of 40 tickets</span>
       </div>
 
       <div class="toolbar">
         <select id="bench-cat-filter" class="select" onchange="renderCasesTable()">
           <option value="all">All Categories (40)</option>
-          <option value="refund_eligibility">Refund Eligibility (10)</option>
-          <option value="vip_tier_exceptions">VIP Tier Exceptions (8)</option>
+          <option value="vip_tier_exceptions">VIP &amp; Enterprise Exceptions (8)</option>
           <option value="multi_order_disputes">Multi-Order Disputes (8)</option>
-          <option value="angry_deescalation">Angry De-escalation (6)</option>
-          <option value="missing_account_info">Missing Account Info (4)</option>
-          <option value="timeout_chaos_stress">Timeout Chaos Stress (4)</option>
+          <option value="partial_refund_windows">Partial Refund Windows (6)</option>
+          <option value="non_returnable_categories">Non-Returnable Categories (6)</option>
+          <option value="missing_invalid_orders">Missing / Invalid Orders (6)</option>
+          <option value="out_of_policy_disputes">Out-of-Policy Disputes (6)</option>
         </select>
         <select id="bench-special-filter" class="select" onchange="renderCasesTable()">
           <option value="all">All Outcomes</option>
-          <option value="mono_fail">Monolith Failed Only (24)</option>
-          <option value="mono_dup">Monolith Duplicate Refunds Only (2)</option>
-          <option value="ma_replay">Idempotent Replays Intercepted Only (5)</option>
+          <option value="mono_fail">Monolith Failed Only</option>
+          <option value="mono_dup">Monolith Duplicate Refunds Only</option>
+          <option value="ma_replay">Post-Commit Drop Replays Recovered Only</option>
         </select>
-        <input id="bench-search" class="input" style="min-width:220px;flex:1;" placeholder="Search ticket ID, customer, order, or message..." oninput="renderCasesTable()" />
+        <input id="bench-search" class="input" style="min-width:220px;flex:1;" placeholder="Search ticket ID, customer, order, policy clause..." oninput="renderCasesTable()" />
       </div>
 
       <div class="table-wrap">
@@ -918,11 +919,11 @@ if existing:
             <tr>
               <th>Ticket &amp; Customer</th>
               <th>Category</th>
-              <th>Expected Action</th>
-              <th>Monolithic Result</th>
-              <th>Scoped 3-Agent Result</th>
-              <th>Retries / Replays</th>
-              <th>Cost Delta</th>
+              <th>Expected</th>
+              <th>Single Monolithic Prompt</th>
+              <th>3-Agent Scoped + FastMCP</th>
+              <th>Post-Commit Recovery</th>
+              <th>Live Cost / Latency</th>
               <th>Lab</th>
             </tr>
           </thead>
@@ -944,20 +945,20 @@ if existing:
       customers: [],
       benchmark: null,
       ledger: null,
-      ledgerTab: "idem",
-      timeoutRate: 0.3,
-      currentTicketId: "TKT-4038",
+      ledgerTab: "refunds",
+      dropRate: 1.0,
+      currentTicketId: "TKT-4003",
       runCounter: 0,
       archZoom: 1.0,
     };
 
     const CAT_LABELS = {
-      refund_eligibility: "Refund Eligibility",
-      vip_tier_exceptions: "VIP Tier Exceptions",
+      vip_tier_exceptions: "VIP & Enterprise Exceptions",
       multi_order_disputes: "Multi-Order Disputes",
-      angry_deescalation: "Angry De-escalation",
-      missing_account_info: "Missing Account Info",
-      timeout_chaos_stress: "Timeout Chaos Stress",
+      partial_refund_windows: "Partial Refund Windows",
+      non_returnable_categories: "Non-Returnable Categories",
+      missing_invalid_orders: "Missing / Invalid Orders",
+      out_of_policy_disputes: "Out-of-Policy Disputes",
     };
 
     function esc(s) {
@@ -969,12 +970,11 @@ if existing:
     }
 
     function fmtUsd(n, digits = 5) {
-      const v = Number(n || 0);
-      return "$" + v.toFixed(digits);
+      return "$" + Number(n || 0).toFixed(digits);
     }
 
-    function fmtMoney(n) {
-      const v = Number(n || 0);
+    function fmtCents(cents) {
+      const v = Number(cents || 0) / 100.0;
       return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
@@ -1001,8 +1001,8 @@ if existing:
       document.getElementById("zoom-125").className = "btn btn-sm mono " + (scale === 1.25 ? "btn-active" : "btn-secondary");
     }
 
-    function setTimeoutRate(rate) {
-      STATE.timeoutRate = rate;
+    function setDropRate(rate) {
+      STATE.dropRate = rate;
       document.querySelectorAll(".rate-btn").forEach((b) => {
         b.classList.toggle("active", Number(b.getAttribute("data-rate")) === rate);
       });
@@ -1013,7 +1013,7 @@ if existing:
         const h = await api("/api/health");
         document.getElementById("health-pill").innerHTML =
           '<span class="pulse-dot"></span>Live on ' + esc(h.runtime || "aws-lambda-python3.12") +
-          " · " + esc(h.mcp_tools_registered) + " MCP Tools · " + esc(h.scenarios_loaded) + " Scenarios";
+          " · " + esc(h.mcp_tools_registered) + " FastMCP Tools · " + esc(h.scenarios_loaded) + " Scenarios";
       } catch (e) {
         document.getElementById("health-pill").innerHTML =
           '<span class="pulse-dot" style="background:var(--fail);"></span>API Offline (' + esc(e.message) + ")";
@@ -1025,18 +1025,22 @@ if existing:
         const res = await api("/api/tools");
         const tools = res.tools || [];
         document.getElementById("mcp-protocol-tag").textContent =
-          "Protocol: " + (res.protocol || "mcp/2025-03") + " · " + tools.length + " Tools Registered";
+          "FastMCP · " + tools.filter((t) => !t.mutating).length + " Read (Lookup) · " +
+          tools.filter((t) => t.mutating).length + " Write (Resolution)";
         document.getElementById("mcp-tools-grid").innerHTML = tools.map((t) => {
           const reqFields = (t.inputSchema && t.inputSchema.required) || [];
+          const roles = (t.allowed_roles || []).join(", ");
           return (
             '<div class="mcp-tool-card">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.4rem;">' +
-                '<strong class="mono" style="font-size:0.78rem;">' + esc(t.name) + '</strong>' +
-                '<span class="tag ' + (t.mutating ? "tag-blue" : "tag-accent") + '">' + (t.mutating ? "MUTATING · SHA-256" : "READ-ONLY") + '</span>' +
-              '</div>' +
-              '<p style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.5rem;">' + esc(t.description) + '</p>' +
-              '<div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">Required: ' + esc(reqFields.join(", ")) + '</div>' +
-            '</div>'
+                '<strong class="mono" style="font-size:0.78rem;">' + esc(t.name) + "</strong>" +
+                '<span class="tag ' + (t.mutating ? "tag-blue" : "tag-accent") + '">' +
+                  (t.mutating ? "WRITE · " + esc(roles.toUpperCase()) : "READ · " + esc(roles.toUpperCase())) +
+                "</span>" +
+              "</div>" +
+              '<p style="font-size:0.8rem;color:var(--ink-muted);margin-bottom:0.5rem;">' + esc(t.description) + "</p>" +
+              '<div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">Args: ' + esc(reqFields.join(", ")) + "</div>" +
+            "</div>"
           );
         }).join("");
       } catch (e) {
@@ -1052,22 +1056,22 @@ if existing:
       const custSel = document.getElementById("wb-customer");
       custSel.innerHTML =
         STATE.customers.map((c) =>
-          '<option value="' + esc(c.customer_id) + '">' + esc(c.customer_id) + " · " + esc(c.name) + " (" + esc(c.tier) + " · LTV $" + Math.round(c.lifetime_value).toLocaleString() + ")</option>"
+          '<option value="' + esc(c.customer_id) + '">' + esc(c.customer_id) + " · " + esc(c.name) + " (" + esc(c.tier) + " · LTV " + fmtCents(c.lifetime_value_cents) + ")</option>"
         ).join("") +
-        '<option value="UNKNOWN-000">UNKNOWN-000 · Unverified Account (Clarification Test)</option>';
+        '<option value="UNKNOWN-999">UNKNOWN-999 · Unverified Customer Account</option>';
 
       const presetSel = document.getElementById("wb-preset");
       presetSel.innerHTML = STATE.tickets.map((t) =>
         '<option value="' + esc(t.ticket_id) + '">[' + esc(CAT_LABELS[t.scenario_category] || t.scenario_category) + "] " +
-          esc(t.ticket_id) + " · " + esc(t.customer_name) + " (" + esc(t.customer_tier) + ") — " + esc(t.message.slice(0, 62)) + (t.message.length > 62 ? "..." : "") +
+          esc(t.ticket_id) + " · " + esc(t.customer_name) + " (" + esc(t.customer_tier) + ") — " +
+          esc(t.message.slice(0, 62)) + (t.message.length > 62 ? "..." : "") +
         "</option>"
       ).join("");
 
-      // Default to TKT-4038 (Chaos Stress Case with seed 31 & 30% timeout)
-      const def = STATE.tickets.find((t) => t.ticket_id === "TKT-4038") || STATE.tickets[0];
+      const def = STATE.tickets.find((t) => t.ticket_id === "TKT-4003") || STATE.tickets[0];
       if (def) {
         presetSel.value = def.ticket_id;
-        fillFormFromTicket(def, 0.3, 31);
+        fillFormFromTicket(def, 1.0, 2026);
       }
     }
 
@@ -1075,15 +1079,10 @@ if existing:
       STATE.currentTicketId = t.ticket_id;
       document.getElementById("wb-ticket-id-display").textContent = t.ticket_id;
       const custSel = document.getElementById("wb-customer");
-      if ([...custSel.options].some((o) => o.value === t.customer_id)) {
-        custSel.value = t.customer_id;
-      } else {
-        custSel.value = "UNKNOWN-000";
-      }
+      custSel.value = [...custSel.options].some((o) => o.value === t.customer_id) ? t.customer_id : "UNKNOWN-999";
       document.getElementById("wb-channel").value = t.channel || "chat";
       document.getElementById("wb-message").value = t.message || "";
-      if (rate !== null) setTimeoutRate(rate);
-      else setTimeoutRate(t.scenario_category === "timeout_chaos_stress" ? 0.3 : 0.15);
+      if (rate !== null) setDropRate(rate);
       if (seed !== null) document.getElementById("wb-seed").value = seed;
     }
 
@@ -1091,14 +1090,14 @@ if existing:
       const tid = document.getElementById("wb-preset").value;
       const t = STATE.tickets.find((x) => x.ticket_id === tid);
       if (!t) return;
-      fillFormFromTicket(t, t.scenario_category === "timeout_chaos_stress" ? 0.3 : 0.15, t.ticket_id === "TKT-4038" ? 31 : 42);
+      fillFormFromTicket(t, STATE.dropRate, 2026);
     }
 
-    function loadChaosShowcase() {
-      const t = STATE.tickets.find((x) => x.ticket_id === "TKT-4038") || STATE.tickets[STATE.tickets.length - 1];
+    function loadDropDemo() {
+      const t = STATE.tickets.find((x) => x.ticket_id === "TKT-4003") || STATE.tickets[0];
       if (t) {
         document.getElementById("wb-preset").value = t.ticket_id;
-        fillFormFromTicket(t, 0.3, 31);
+        fillFormFromTicket(t, 1.0, 2026);
         runResolution(false);
       }
     }
@@ -1107,16 +1106,13 @@ if existing:
       const t = STATE.tickets.find((x) => x.ticket_id === ticketId);
       if (!t) return;
       document.getElementById("wb-preset").value = t.ticket_id;
-      fillFormFromTicket(t, t.scenario_category === "timeout_chaos_stress" ? 0.3 : 0.15, t.ticket_id === "TKT-4038" ? 31 : 42);
+      fillFormFromTicket(t, 1.0, 2026);
       document.getElementById("workbench").scrollIntoView({ behavior: "smooth" });
       runResolution(false);
     }
 
     function actionTagClass(action) {
-      if (action === "issue_refund" || action === "apply_account_credit") return "tag-pass";
-      if (action === "create_escalation_ticket") return "tag-warn";
-      if (action === "deny_policy") return "tag-fail";
-      return "tag-accent";
+      return action === "issue_refund" ? "tag-pass" : "tag-warn";
     }
 
     async function runResolution(reuseSameTicketId = false) {
@@ -1124,7 +1120,7 @@ if existing:
       const repBtn = document.getElementById("wb-replay-btn");
       runBtn.disabled = true;
       repBtn.disabled = true;
-      runBtn.textContent = reuseSameTicketId ? "Replaying Idempotency Key..." : "Running 3-Agent Pipeline...";
+      runBtn.textContent = reuseSameTicketId ? "Replaying Idempotency Key..." : "Running Scoped 3-Agent Pipeline...";
 
       try {
         const baseTid = (document.getElementById("wb-preset").value || "LIVE").split("-R")[0];
@@ -1143,8 +1139,8 @@ if existing:
           customer_id: document.getElementById("wb-customer").value,
           channel: document.getElementById("wb-channel").value,
           message: document.getElementById("wb-message").value.trim(),
-          timeout_rate: STATE.timeoutRate,
-          seed: parseInt(document.getElementById("wb-seed").value, 10) || 42,
+          post_commit_drop_rate: STATE.dropRate,
+          seed: parseInt(document.getElementById("wb-seed").value, 10) || 2026,
           compare_monolith: true,
         };
 
@@ -1157,153 +1153,142 @@ if existing:
       } finally {
         runBtn.disabled = false;
         repBtn.disabled = false;
-        runBtn.textContent = "Run Resolution (POST /api/resolve)";
+        runBtn.textContent = "Run 3-Agent Pipeline (POST /api/resolve)";
       }
     }
 
     function renderResolutionResult(data) {
       const res = data.resolution || {};
       const mono = data.monolith_comparison || null;
-      const handoff = res.handoff || {};
-      const assess = res.assessment || {};
+      const triage = res.triage_handoff || {};
+      const elig = res.eligibility_handoff || {};
       const trace = res.trace || {};
       const tools = res.tool_calls || [];
 
-      // 1. Outcome & FULL UNCLIPPED Customer Reply
       const outcomeCard = document.getElementById("outcome-card");
-      const borderCol = res.duplicate_mutating_calls > 0 ? "var(--fail)" : (res.idempotent_replays > 0 ? "var(--accent)" : "var(--pass)");
-      outcomeCard.style.borderTopColor = borderCol;
+      outcomeCard.style.borderTopColor = res.duplicate_refunds > 0 ? "var(--fail)" : (res.idempotent_replays > 0 ? "var(--accent)" : "var(--pass)");
 
       document.getElementById("out-title").textContent =
         "Ticket " + res.ticket_id + " → " + res.action_taken +
         (res.target_order_id ? (" · Order " + res.target_order_id) : "") +
-        (res.amount_usd > 0 ? (" · " + fmtMoney(res.amount_usd)) : "");
+        (res.refund_cents > 0 ? (" · " + fmtCents(res.refund_cents)) : "");
 
       const badges = [
-        '<span class="tag ' + actionTagClass(res.action_taken) + '">' + esc(res.action_taken) + '</span>',
-        '<span class="tag tag-pass">Duplicates: ' + esc(res.duplicate_mutating_calls) + '</span>',
+        '<span class="tag ' + actionTagClass(res.action_taken) + '">' + esc(res.action_taken) + "</span>",
+        '<span class="tag tag-pass">Duplicate Refunds: ' + esc(res.duplicate_refunds) + "</span>",
       ];
       if (res.idempotent_replays > 0) {
-        badges.push('<span class="tag tag-accent">Idempotent Replays Intercepted: ' + esc(res.idempotent_replays) + '</span>');
+        badges.push('<span class="tag tag-accent">already_processed Replays: ' + esc(res.idempotent_replays) + "</span>");
       }
-      if (res.retries_recovered > 0) {
-        badges.push('<span class="tag tag-warn">Timeouts Recovered: ' + esc(res.retries_recovered) + '</span>');
+      if (res.post_commit_drops_recovered > 0) {
+        badges.push('<span class="tag tag-warn">Post-Commit Drops Recovered: ' + esc(res.post_commit_drops_recovered) + "</span>");
       }
-      if (assess.policy_exception_applied) {
-        badges.push('<span class="tag tag-violet">Policy Exception: ' + esc(assess.policy_exception_applied) + '</span>');
+      if (res.policy_clause) {
+        badges.push('<span class="tag tag-violet">' + esc(res.policy_clause) + "</span>");
       }
       document.getElementById("out-badges").innerHTML = badges.join("");
-
-      // Full unclipped customer reply
-      document.getElementById("out-reply").textContent = res.customer_response || "(No reply text returned)";
-
-      const costSavedPct = mono && mono.total_cost_usd > 0
-        ? (((mono.total_cost_usd - res.total_cost_usd) / mono.total_cost_usd) * 100).toFixed(1) + "%"
-        : "—";
+      document.getElementById("out-reply").textContent = res.customer_response || "";
 
       document.getElementById("out-metrics").innerHTML = [
-        ["Action Taken", res.action_taken],
+        ["Action", res.action_taken],
         ["Target Order", res.target_order_id || "None"],
-        ["Amount", fmtMoney(res.amount_usd)],
-        ["Pipeline Cost", fmtUsd(res.total_cost_usd, 5) + " (" + costSavedPct + " saved)"],
-        ["End-to-End Latency", Number(res.total_latency_ms || 0).toFixed(1) + " ms"],
-        ["Timeout Chaos Rate", Math.round((data.timeout_rate || 0) * 100) + "% injected"],
+        ["Refund Amount", res.refund_cents > 0 ? (fmtCents(res.refund_cents) + " (" + res.refund_cents + "¢)") : "$0.00"],
+        ["Policy Clause", res.policy_clause || "—"],
+        ["Langfuse session_id", trace.session_id || res.ticket_id],
+        ["Drop Injection", Math.round((data.post_commit_drop_rate || 0) * 100) + "% post-commit"],
       ].map(([l, v]) =>
-        '<div class="metric-mini"><div class="m-lbl">' + esc(l) + '</div><div class="m-val">' + esc(v) + '</div></div>'
+        '<div class="metric-mini"><div class="m-lbl">' + esc(l) + '</div><div class="m-val">' + esc(v) + "</div></div>"
       ).join("");
 
-      // 2. Side-by-Side Comparison
       document.getElementById("cmp-ma-badge").textContent =
-        res.idempotent_replays > 0 ? ("0 DUPS · " + res.idempotent_replays + " REPLAY GUARDED") : "0 DUPLICATE WRITES";
-
+        res.idempotent_replays > 0 ? ("0 DUPS · " + res.idempotent_replays + " already_processed") : "0 DUPLICATE REFUNDS";
       document.getElementById("cmp-ma-kv").innerHTML = [
         ["Action Taken", '<span class="tag ' + actionTagClass(res.action_taken) + '">' + esc(res.action_taken) + "</span>"],
-        ["Target Order & Amount", esc((res.target_order_id || "None") + " · " + fmtMoney(res.amount_usd))],
-        ["Total Cost (USD)", '<span class="mono" style="color:var(--pass);">' + fmtUsd(res.total_cost_usd, 6) + "</span>"],
-        ["Total Tokens", '<span class="mono">' + esc(trace.total_tokens || 0) + " tok (" + esc(trace.total_prompt_tokens || 0) + " in / " + esc(trace.total_completion_tokens || 0) + " out)</span>"],
-        ["End-to-End Latency", '<span class="mono">' + Number(res.total_latency_ms || 0).toFixed(1) + " ms</span>"],
-        ["Retries / Replays", '<span class="mono">' + esc(res.retries_recovered) + " retries · " + esc(res.idempotent_replays) + " replays</span>"],
-        ["Duplicate Mutations", '<span class="tag tag-pass">' + esc(res.duplicate_mutating_calls) + " duplicates</span>"],
+        ["Target Order & Refund", esc((res.target_order_id || "None") + " · " + fmtCents(res.refund_cents))],
+        ["Policy Clause", '<span class="mono" style="font-size:0.74rem;">' + esc(res.policy_clause || "—") + "</span>"],
+        ["Idempotency Key", '<span class="mono" style="font-size:0.72rem;">' + esc(res.target_order_id && res.action_taken === "issue_refund" ? (res.ticket_id + ":" + res.target_order_id + ":refund") : "n/a") + "</span>"],
+        ["Post-Commit Drops Recovered", '<span class="mono">' + esc(res.post_commit_drops_recovered) + " recovered via ON CONFLICT DO NOTHING</span>"],
+        ["Duplicate Refunds Committed", '<span class="tag tag-pass">' + esc(res.duplicate_refunds) + " duplicates</span>"],
       ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v">' + v + "</span></div>").join("");
 
       if (mono) {
-        const monoTrace = mono.trace || {};
-        const monoDup = mono.duplicate_mutating_calls || 0;
+        const monoDup = mono.duplicate_refunds || 0;
+        const mismatch = mono.action_taken !== res.action_taken || mono.target_order_id !== res.target_order_id || mono.refund_cents !== res.refund_cents;
         const monoBadge = document.getElementById("cmp-mono-badge");
-        monoBadge.textContent = monoDup > 0 ? (monoDup + " DUPLICATE REFUND" + (monoDup > 1 ? "S" : "") + "!") : (mono.action_taken !== res.action_taken || mono.target_order_id !== res.target_order_id ? "WRONG ACTION / ORDER" : "NO IDEMPOTENCY KEY");
-        monoBadge.className = "tag " + (monoDup > 0 || mono.action_taken !== res.action_taken ? "tag-fail" : "tag-warn");
-
+        monoBadge.textContent = monoDup > 0 ? (monoDup + " DUPLICATE REFUND" + (monoDup > 1 ? "S" : "") + "!") : (mismatch ? "POLICY / ORDER MISMATCH" : "UNPROTECTED WRITE");
+        monoBadge.className = "tag " + (monoDup > 0 || mismatch ? "tag-fail" : "tag-warn");
         document.getElementById("cmp-mono-kv").innerHTML = [
           ["Action Taken", '<span class="tag ' + (mono.action_taken !== res.action_taken ? "tag-fail" : "tag-warn") + '">' + esc(mono.action_taken) + "</span>"],
-          ["Target Order & Amount", esc((mono.target_order_id || "None") + " · " + fmtMoney(mono.amount_usd))],
-          ["Total Cost (USD)", '<span class="mono" style="color:var(--fail);">' + fmtUsd(mono.total_cost_usd, 6) + "</span>"],
-          ["Total Tokens", '<span class="mono">' + esc(monoTrace.total_tokens || 0) + " tok (" + esc(monoTrace.total_prompt_tokens || 0) + " in / " + esc(monoTrace.total_completion_tokens || 0) + " out)</span>"],
-          ["End-to-End Latency", '<span class="mono">' + Number(mono.total_latency_ms || 0).toFixed(1) + " ms</span>"],
-          ["Retries / Replays", '<span class="mono">' + esc(mono.retries_recovered) + " blind retries · 0 replays</span>"],
-          ["Duplicate Mutations", '<span class="tag ' + (monoDup > 0 ? "tag-fail" : "tag-warn") + '">' + esc(monoDup) + " duplicate writes</span>"],
+          ["Target Order & Refund", esc((mono.target_order_id || "None") + " · " + fmtCents(mono.refund_cents))],
+          ["Policy Clause", '<span class="mono" style="font-size:0.74rem;">' + esc(mono.policy_clause || "—") + "</span>"],
+          ["Idempotency Guard", '<span class="tag tag-fail">NONE (Naive INSERT)</span>'],
+          ["Retries Attempted", '<span class="mono">' + esc(mono.retries_recovered) + " unprotected retries</span>"],
+          ["Duplicate Refunds Committed", '<span class="tag ' + (monoDup > 0 ? "tag-fail" : "tag-warn") + '">' + esc(monoDup) + " duplicate rows</span>"],
         ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v">' + v + "</span></div>").join("");
       }
 
-      // 3. 3-Agent Typed Handoffs
       document.getElementById("handoff-a1").innerHTML = [
-        ["Customer", (handoff.customer_name || "Unknown") + " (" + (handoff.customer_tier || "Unknown") + ")"],
-        ["Intent", handoff.intent || "—"],
-        ["Extracted Orders", (handoff.extracted_order_ids || []).join(", ") || "none"],
-        ["Sentiment", handoff.sentiment_score != null ? handoff.sentiment_score : "—"],
-        ["Anger / Legal Threat", (handoff.anger_detected ? "YES" : "no") + " / " + (handoff.legal_or_chargeback_threat ? "YES" : "no")],
-        ["Defect Reported", handoff.defect_reported ? "YES" : "no"],
-        ["Missing Fields", (handoff.missing_fields || []).join(", ") || "none"],
-        ["Confidence", handoff.confidence != null ? (Math.round(handoff.confidence * 100) + "%") : "—"],
-      ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v mono" style="font-size:0.74rem;">' + esc(v) + "</span></div>").join("");
-
-      document.getElementById("handoff-a2").innerHTML = [
-        ["Target Order", (assess.target_order_id || "none") + (assess.target_item_name ? (" · " + assess.target_item_name) : "")],
-        ["Order Status / Age", (assess.order_status || "—") + (assess.days_since_delivery != null ? (" · " + assess.days_since_delivery + "d ago") : "")],
-        ["Category / Amount", (assess.order_category || "—") + " · " + fmtMoney(assess.order_amount_usd)],
-        ["Refund Eligible", assess.eligible_for_refund ? "YES" : "NO"],
-        ["Policy Exception", assess.policy_exception_applied || "None"],
-        ["Recommended Action", assess.recommended_action || "—"],
-        ["Escalation Queue", assess.escalation_required ? ((assess.escalation_priority || "") + " · " + (assess.escalation_queue || "")) : "Not required"],
-        ["Policy Citations", (assess.policy_citations || []).join(", ") || "—"],
-        ["Rationale", assess.rationale || "—"],
+        ["intent", triage.intent || "—"],
+        ["customer_id", triage.customer_id || "—"],
+        ["order_id", triage.order_id || "(omitted)"],
+        ["summary", triage.summary || "—"],
       ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v" style="font-size:0.76rem;">' + esc(v) + "</span></div>").join("");
 
-      document.getElementById("trace-mode-tag").textContent = trace.langfuse_export_mode || "local-otel-buffer";
-      document.getElementById("handoff-a3").innerHTML = [
-        ["Trace ID", trace.trace_id || "—"],
-        ["Total Tokens", (trace.total_tokens || 0) + " (" + (trace.total_prompt_tokens || 0) + " in / " + (trace.total_completion_tokens || 0) + " out)"],
-        ["Total Cost", fmtUsd(trace.total_cost_usd, 6)],
-        ["Total Latency", Number(trace.total_latency_ms || 0).toFixed(1) + " ms"],
-        ["Tool Calls", String(trace.tool_call_count || 0)],
-        ["Tool Retries / Errors", (trace.tool_retry_count || 0) + " retries · " + (trace.tool_error_count || 0) + " timeouts"],
-        ["Idempotent Replays", String(trace.idempotent_replay_count || 0)],
-        ["OTel Spans Recorded", String((trace.spans || []).length) + " spans"],
+      document.getElementById("handoff-a2").innerHTML = [
+        ["eligible", elig.eligible ? "true" : "false"],
+        ["refund_cents", String(elig.refund_cents ?? 0) + " (" + fmtCents(elig.refund_cents) + ")"],
+        ["policy_clause", elig.policy_clause || "—"],
+        ["escalation_reason", elig.escalation_reason || "null"],
       ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v mono" style="font-size:0.74rem;">' + esc(v) + "</span></div>").join("");
 
-      // 4. MCP Tool Calls Table
+      document.getElementById("trace-mode-tag").textContent = trace.langfuse_export_mode || "structured-otel-json";
+      document.getElementById("handoff-a3").innerHTML = [
+        ["session_id", trace.session_id || res.ticket_id],
+        ["trace_id", trace.trace_id || "—"],
+        ["tool_calls", String(trace.tool_call_count || 0)],
+        ["tool_error_rate", (Number(trace.tool_error_rate || 0) * 100).toFixed(1) + "%"],
+        ["retries_recovered", String(trace.tool_retry_count || 0)],
+        ["replays (already_processed)", String(trace.idempotent_replay_count || 0)],
+        ["spans_recorded", String((trace.spans || []).length) + " OTel spans"],
+      ].map(([k, v]) => '<div class="kv-row"><span class="kv-k">' + esc(k) + '</span><span class="kv-v mono" style="font-size:0.74rem;">' + esc(v) + "</span></div>").join("");
+
       document.getElementById("tool-calls-summary").textContent =
-        tools.length + " MCP Calls · " + res.retries_recovered + " Retries · " + res.idempotent_replays + " Replay Guarded";
+        tools.length + " FastMCP Calls · " + res.retries_recovered + " Retries · " + res.idempotent_replays + " already_processed";
 
       document.getElementById("tool-calls-tbody").innerHTML = tools.map((tc) => {
-        const phases = (tc.timeout_phases || []).length
-          ? tc.timeout_phases.map((p) => '<span class="tag ' + (p.includes("post_commit") ? "tag-fail" : "tag-warn") + '" style="margin:1px 2px;">' + esc(p) + "</span>").join("")
-          : '<span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">none</span>';
-        const replayCell = tc.idempotent_replay
-          ? '<span class="tag tag-accent">INTERCEPTED REPLAY</span>'
-          : (tc.mutating ? '<span class="tag tag-pass">COMMITTED ONCE</span>' : '<span class="tag">READ OK</span>');
+        const statusTag =
+          tc.status === "idempotent_replay"
+            ? '<span class="tag tag-accent">already_processed (REPLAY)</span>'
+            : tc.status === "retried_post_commit_drop"
+              ? '<span class="tag tag-fail">POST-COMMIT DROP → RETRY</span>'
+              : tc.mutating
+                ? '<span class="tag tag-pass">COMMITTED ONCE</span>'
+                : '<span class="tag">READ OK</span>';
+        const outSummary = tc.output_data
+          ? (tc.output_data.refund_id
+              ? (tc.output_data.refund_id + " · status=" + tc.output_data.status + " · attempts=" + tc.output_data.attempt_count)
+              : tc.output_data.assigned_queue
+                ? ("queue=" + tc.output_data.assigned_queue + " · " + tc.output_data.policy_clause)
+                : tc.output_data.error
+                  ? ("error=" + tc.output_data.error)
+                  : tc.output_data.tier
+                    ? ("tier=" + tc.output_data.tier)
+                    : tc.output_data.item_name
+                      ? (tc.output_data.item_name + " (" + tc.output_data.days_since_delivery + "d)")
+                      : "ok")
+          : "—";
         return (
           "<tr>" +
-            '<td style="font-weight:700;font-size:0.76rem;">' + esc(tc.agent) + "</td>" +
+            '<td><strong>' + esc(tc.agent) + '</strong><br/><span class="mono" style="font-size:0.66rem;color:var(--ink-muted);">scope=' + esc(tc.scope) + "</span></td>" +
             '<td class="mono" style="font-size:0.74rem;font-weight:700;">' + esc(tc.tool_name) + "</td>" +
-            '<td><span class="tag ' + (tc.mutating ? "tag-blue" : "tag-accent") + '">' + (tc.mutating ? "MUTATING" : "READ") + "</span></td>" +
-            '<td class="mono" style="font-size:0.69rem;word-break:break-all;">' + esc(tc.idempotency_key || "—") + "</td>" +
-            '<td class="mono" style="font-size:0.74rem;">' + esc(tc.attempts) + " att / " + esc(tc.retries) + " ret</td>" +
-            "<td>" + phases + "</td>" +
-            "<td>" + replayCell + "</td>" +
-            '<td class="mono" style="font-size:0.74rem;">' + Number(tc.latency_ms || 0).toFixed(1) + " ms</td>" +
+            '<td class="mono" style="font-size:0.74rem;">#' + esc(tc.attempt) + "</td>" +
+            '<td class="mono" style="font-size:0.7rem;word-break:break-all;">' + esc(tc.idempotency_key || "—") + "</td>" +
+            "<td>" + statusTag + "</td>" +
+            '<td class="mono" style="font-size:0.74rem;">' + Number(tc.latency_ms || 0).toFixed(2) + " ms</td>" +
+            '<td class="mono" style="font-size:0.7rem;color:var(--ink-muted);">' + esc(outSummary) + "</td>" +
           "</tr>"
         );
-      }).join("") || '<tr><td colspan="8" style="color:var(--ink-muted);">No MCP tool calls executed (clarification requested before mutation).</td></tr>';
+      }).join("");
     }
 
     async function refreshLedger() {
@@ -1311,12 +1296,12 @@ if existing:
       STATE.ledger = snap;
       const s = snap.summary || {};
       document.getElementById("ledger-summary-grid").innerHTML = [
+        ["DB Backend", snap.backend || "sqlite"],
+        ["Refund Rows", s.refunds_committed || 0],
         ["Idempotency Keys", s.idempotency_keys_recorded || 0],
-        ["Refunds Committed", s.refunds_committed || 0],
-        ["Credits Committed", s.credits_committed || 0],
-        ["Escalations", s.escalations_committed || 0],
-        ["Replays Intercepted", s.duplicate_replays_intercepted || 0],
-        ["Duplicate Writes", s.total_duplicate_mutations || 0],
+        ["Tickets Audited", s.tickets_recorded || 0],
+        ["Replays Guarded", s.duplicate_replays_intercepted || 0],
+        ["Duplicate Refunds", s.duplicate_refunds || 0],
       ].map(([l, v], idx) => {
         const col = idx === 5 ? (v === 0 ? "var(--pass)" : "var(--fail)") : (idx === 4 && v > 0 ? "var(--accent)" : "var(--ink)");
         return '<div class="metric-mini"><div class="m-lbl">' + esc(l) + '</div><div class="m-val" style="color:' + col + ';">' + esc(v) + "</div></div>";
@@ -1326,7 +1311,7 @@ if existing:
 
     function setLedgerTab(tab) {
       STATE.ledgerTab = tab;
-      ["idem", "refunds", "credits", "escalations"].forEach((t) => {
+      ["refunds", "tickets"].forEach((t) => {
         document.getElementById("ltab-" + t).className = "btn btn-sm " + (t === tab ? "btn-active" : "btn-secondary");
       });
       renderLedgerTable();
@@ -1338,61 +1323,34 @@ if existing:
       const thead = document.getElementById("ledger-thead");
       const tbody = document.getElementById("ledger-tbody");
 
-      if (STATE.ledgerTab === "idem") {
-        thead.innerHTML = "<tr><th>Idempotency Key</th><th>Tool</th><th>Ticket / Customer</th><th>Order</th><th>Amount</th><th>Attempts</th><th>Status</th><th>Request Hash</th></tr>";
-        const rows = snap.idempotency_ledger || [];
-        tbody.innerHTML = rows.map((r) =>
-          "<tr>" +
-            '<td class="mono" style="font-size:0.69rem;word-break:break-all;">' + esc(r.idempotency_key) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;font-weight:700;">' + esc(r.tool_name) + "</td>" +
-            '<td class="mono" style="font-size:0.71rem;">' + esc(r.ticket_id) + "<br/>" + esc(r.customer_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.order_id || "—") + "</td>" +
-            '<td class="mono" style="font-size:0.74rem;font-weight:700;">' + fmtMoney(r.amount_usd) + "</td>" +
-            '<td><span class="tag ' + (r.attempt_count > 1 ? "tag-accent" : "tag-pass") + '">' + esc(r.attempt_count) + (r.attempt_count > 1 ? " (replayed)" : " (unique)") + "</span></td>" +
-            '<td><span class="tag tag-pass">' + esc(r.status) + "</span></td>" +
-            '<td class="mono" style="font-size:0.68rem;color:var(--ink-muted);">' + esc(r.request_hash) + "</td>" +
-          "</tr>"
-        ).join("") || '<tr><td colspan="8" style="color:var(--ink-muted);">Ledger is empty. Run a resolution above.</td></tr>';
-      } else if (STATE.ledgerTab === "refunds") {
-        thead.innerHTML = "<tr><th>Refund ID</th><th>Ticket</th><th>Order</th><th>Customer</th><th>Amount</th><th>Idempotency Key</th><th>Reason</th></tr>";
-        const rows = snap.refund_ledger || [];
+      if (STATE.ledgerTab === "refunds") {
+        thead.innerHTML = "<tr><th>refund_id</th><th>idempotency_key (UNIQUE)</th><th>ticket_id</th><th>order_id</th><th>amount_cents</th><th>attempt_count</th><th>reason</th></tr>";
+        const rows = snap.refunds || [];
         tbody.innerHTML = rows.map((r) =>
           "<tr>" +
             '<td class="mono" style="font-size:0.72rem;font-weight:700;">' + esc(r.refund_id) + "</td>" +
+            '<td class="mono" style="font-size:0.71rem;">' + esc(r.idempotency_key) + "</td>" +
             '<td class="mono" style="font-size:0.72rem;">' + esc(r.ticket_id) + "</td>" +
             '<td class="mono" style="font-size:0.72rem;">' + esc(r.order_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.customer_id) + "</td>" +
-            '<td class="mono" style="font-size:0.74rem;font-weight:700;color:var(--pass);">' + fmtMoney(r.amount_usd) + "</td>" +
-            '<td class="mono" style="font-size:0.68rem;">' + esc(r.idempotency_key) + "</td>" +
-            '<td style="font-size:0.78rem;">' + esc(r.reason) + "</td>" +
+            '<td class="mono" style="font-size:0.74rem;font-weight:700;color:var(--pass);">' + fmtCents(r.amount_cents) + " (" + esc(r.amount_cents) + "¢)</td>" +
+            '<td><span class="tag ' + (r.attempt_count > 1 ? "tag-accent" : "tag-pass") + '">' + esc(r.attempt_count) + (r.attempt_count > 1 ? " (deduplicated)" : " (unique)") + "</span></td>" +
+            '<td class="mono" style="font-size:0.71rem;">' + esc(r.reason) + "</td>" +
           "</tr>"
         ).join("") || '<tr><td colspan="7" style="color:var(--ink-muted);">No refunds committed yet.</td></tr>';
-      } else if (STATE.ledgerTab === "credits") {
-        thead.innerHTML = "<tr><th>Credit ID</th><th>Ticket</th><th>Customer</th><th>Amount</th><th>Idempotency Key</th><th>Reason</th></tr>";
-        const rows = snap.credit_ledger || [];
-        tbody.innerHTML = rows.map((r) =>
-          "<tr>" +
-            '<td class="mono" style="font-size:0.72rem;font-weight:700;">' + esc(r.credit_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.ticket_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.customer_id) + "</td>" +
-            '<td class="mono" style="font-size:0.74rem;font-weight:700;color:var(--pass);">' + fmtMoney(r.amount_usd) + "</td>" +
-            '<td class="mono" style="font-size:0.68rem;">' + esc(r.idempotency_key) + "</td>" +
-            '<td style="font-size:0.78rem;">' + esc(r.reason) + "</td>" +
-          "</tr>"
-        ).join("") || '<tr><td colspan="6" style="color:var(--ink-muted);">No goodwill credits committed yet.</td></tr>';
       } else {
-        thead.innerHTML = "<tr><th>Escalation ID</th><th>Ticket</th><th>Customer / Order</th><th>Priority</th><th>Queue</th><th>Summary</th></tr>";
-        const rows = snap.escalation_tickets || [];
+        thead.innerHTML = "<tr><th>ticket_id</th><th>customer_id</th><th>order_id</th><th>status</th><th>assigned_queue</th><th>policy_clause</th><th>summary</th></tr>";
+        const rows = snap.tickets || [];
         tbody.innerHTML = rows.map((r) =>
           "<tr>" +
-            '<td class="mono" style="font-size:0.72rem;font-weight:700;">' + esc(r.escalation_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.ticket_id) + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.customer_id) + " · " + esc(r.order_id || "—") + "</td>" +
-            '<td><span class="tag tag-warn">' + esc(r.priority) + "</span></td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(r.queue) + "</td>" +
-            '<td style="font-size:0.78rem;">' + esc(r.summary) + "</td>" +
+            '<td class="mono" style="font-size:0.72rem;font-weight:700;">' + esc(r.ticket_id) + "</td>" +
+            '<td class="mono" style="font-size:0.72rem;">' + esc(r.customer_id) + "</td>" +
+            '<td class="mono" style="font-size:0.72rem;">' + esc(r.order_id || "—") + "</td>" +
+            '<td><span class="tag ' + (r.status === "resolved_refund" ? "tag-pass" : "tag-warn") + '">' + esc(r.status) + "</span></td>" +
+            '<td class="mono" style="font-size:0.71rem;">' + esc(r.assigned_queue || "auto-refund") + "</td>" +
+            '<td class="mono" style="font-size:0.71rem;">' + esc(r.policy_clause || "—") + "</td>" +
+            '<td style="font-size:0.78rem;">' + esc(r.resolution_summary || r.escalation_reason || "") + "</td>" +
           "</tr>"
-        ).join("") || '<tr><td colspan="6" style="color:var(--ink-muted);">No escalation tickets committed yet.</td></tr>';
+        ).join("") || '<tr><td colspan="7" style="color:var(--ink-muted);">No tickets logged yet.</td></tr>';
       }
     }
 
@@ -1406,56 +1364,80 @@ if existing:
       const b = await api("/api/benchmark");
       STATE.benchmark = b;
       const sum = b.summary || {};
-      const mono = sum.monolithic_baseline || {};
-      const ma = sum.scoped_multi_agent_mcp || {};
+      const mono = sum.single_monolithic_prompt || {};
+      const ma = sum.three_agent_scoped_fastmcp || {};
       const d = sum.deltas || {};
 
-      // Sync Hero KPIs from live /api/benchmark
-      document.getElementById("kpi-acc").textContent = Number(ma.task_resolution_accuracy_pct || 100).toFixed(1) + "%";
+      // Hero KPIs from live AWS Bedrock benchmarks/results.json
+      document.getElementById("kpi-acc").textContent = Number(ma.task_resolution_accuracy_pct || 0).toFixed(1) + "%";
       document.getElementById("kpi-acc-sub").textContent =
-        (ma.passed_cases || 40) + "/" + (b.total_cases || 40) + " passed vs " + Number(mono.task_resolution_accuracy_pct || 40).toFixed(1) + "% monolith (+" + Number(d.accuracy_gain_pct_pts || 60).toFixed(0) + " pts)";
-      document.getElementById("kpi-dups").textContent = String(ma.duplicate_mutating_tool_calls ?? 0);
-      document.getElementById("kpi-dups-sub").textContent =
-        (ma.idempotent_replays_intercepted || 5) + " post-commit ACK replays intercepted (" + (mono.duplicate_mutating_tool_calls || 2) + " monolith dups)";
-      document.getElementById("kpi-cost").textContent = fmtUsd(ma.avg_cost_per_resolved_ticket_usd || 0.001577, 5);
-      document.getElementById("kpi-cost-sub").textContent =
-        "-" + Number(d.cost_per_resolved_ticket_reduction_pct || 98).toFixed(1) + "% vs " + fmtUsd(mono.avg_cost_per_resolved_ticket_usd || 0.079421, 5) + " monolith";
-      document.getElementById("kpi-lat").textContent = Math.round(ma.p95_latency_ms || 1442).toLocaleString() + " ms";
-      document.getElementById("kpi-lat-sub").textContent =
-        "-" + Number(d.p95_latency_reduction_pct || 37.3).toFixed(1) + "% vs " + Math.round(mono.p95_latency_ms || 2300).toLocaleString() + " ms · " + (ma.retries_recovered || 27) + " retries recovered";
+        ma.passed_cases + "/" + b.total_cases + " passed vs " + Number(mono.task_resolution_accuracy_pct || 0).toFixed(1) + "% monolith (" +
+        (d.accuracy_gain_pct_pts >= 0 ? "+" : "") + Number(d.accuracy_gain_pct_pts || 0).toFixed(1) + " pts)";
 
-      // Summary Comparison Table
+      document.getElementById("kpi-dups").textContent = String(ma.duplicate_refunds ?? 0);
+      document.getElementById("kpi-dups-sub").textContent =
+        ma.post_commit_drops_recovered_via_idempotency + " dropped writes recovered via already_processed (" + mono.duplicate_refunds + " monolith dups)";
+
+      document.getElementById("kpi-cost").textContent = fmtUsd(ma.avg_cost_per_resolved_ticket_usd, 5);
+      document.getElementById("kpi-cost-sub").textContent =
+        "Total 40-ticket Bedrock spend: " + fmtUsd(ma.total_cost_usd, 4) + " (" + Number(ma.avg_tokens_per_ticket || 0).toFixed(0) + " avg tok/ticket)";
+
+      document.getElementById("kpi-lat").textContent = Math.round(ma.p95_latency_ms || 0).toLocaleString() + " ms";
+      document.getElementById("kpi-lat-sub").textContent =
+        "p50: " + Math.round(ma.p50_latency_ms || 0).toLocaleString() + " ms · Claude Haiku 4.5 (AWS Bedrock)";
+
+      const fnEl = document.getElementById("bench-model-footnote");
+      if (fnEl && b.bedrock_model_id) {
+        fnEl.textContent = (b.aws_region || "us-west-2") + " · modelId=" + b.bedrock_model_id;
+      }
+
+      document.getElementById("prob-stat-1").textContent =
+        "Measured Live Impact: " + mono.duplicate_refunds + " duplicate refunds on monolith vs 0 on 3-Agent FastMCP (" + ma.post_commit_drops_recovered_via_idempotency + " drops recovered)";
+      document.getElementById("prob-stat-2").textContent =
+        "Measured Live Impact: " + Number(mono.task_resolution_accuracy_pct).toFixed(1) + "% monolith vs " + Number(ma.task_resolution_accuracy_pct).toFixed(1) + "% 3-Agent Scoped (" +
+        (d.accuracy_gain_pct_pts >= 0 ? "+" : "") + Number(d.accuracy_gain_pct_pts).toFixed(1) + " pts)";
+
       document.getElementById("bench-summary-tbody").innerHTML =
         "<tr>" +
-          "<td><strong>Monolithic Single-Prompt Baseline</strong><br/><span class='mono' style='font-size:0.68rem;color:var(--ink-muted);'>claude-3.5-sonnet-monolith · no idempotency key</span></td>" +
-          '<td class="mono"><span class="tag tag-fail">' + Number(mono.task_resolution_accuracy_pct).toFixed(1) + "% (" + mono.passed_cases + "/" + b.total_cases + ")</span></td>" +
-          '<td class="mono"><span class="tag tag-fail">' + mono.duplicate_mutating_tool_calls + " duplicate refunds</span></td>" +
-          '<td class="mono">' + mono.idempotent_replays_intercepted + "</td>" +
-          '<td class="mono">' + mono.retries_attempted + " blind</td>" +
-          '<td class="mono" style="color:var(--fail);font-weight:700;">' + fmtUsd(mono.avg_cost_per_resolved_ticket_usd, 5) + "</td>" +
-          '<td class="mono">' + Math.round(mono.avg_latency_ms).toLocaleString() + " ms</td>" +
+          "<td><strong>Single Monolithic Prompt Baseline</strong><br/><span class='mono' style='font-size:0.68rem;color:var(--ink-muted);'>Claude Haiku 4.5 · raw transcript · unprotected refund writes</span></td>" +
+          '<td class="mono"><span class="tag ' + (mono.task_resolution_accuracy_pct < 80 ? "tag-fail" : "tag-warn") + '">' + Number(mono.task_resolution_accuracy_pct).toFixed(1) + "% (" + mono.passed_cases + "/" + b.total_cases + ")</span></td>" +
+          '<td class="mono"><span class="tag ' + (mono.duplicate_refunds > 0 ? "tag-fail" : "tag-warn") + '">' + mono.duplicate_refunds + " duplicate refunds</span></td>" +
+          '<td class="mono">0</td>' +
+          '<td class="mono">' + fmtUsd(mono.avg_cost_per_resolved_ticket_usd, 5) + "</td>" +
+          '<td class="mono">' + fmtUsd(mono.total_cost_usd, 4) + "</td>" +
+          '<td class="mono">' + Math.round(mono.p50_latency_ms).toLocaleString() + " ms</td>" +
           '<td class="mono">' + Math.round(mono.p95_latency_ms).toLocaleString() + " ms</td>" +
         "</tr>" +
         '<tr class="best-row">' +
-          "<td><strong>Scoped 3-Agent + Idempotent MCP (AegisCRM)</strong><br/><span class='mono' style='font-size:0.68rem;color:var(--ink-muted);'>Haiku Triage → Nova Lite Lookup → Haiku Action + SHA-256 MCP</span></td>" +
+          "<td><strong>3-Agent Scoped + FastMCP (AegisCRM)</strong><br/><span class='mono' style='font-size:0.68rem;color:var(--ink-muted);'>Claude Haiku 4.5 · Pydantic handoffs · ON CONFLICT DO NOTHING</span></td>" +
           '<td class="mono"><span class="tag tag-pass">' + Number(ma.task_resolution_accuracy_pct).toFixed(1) + "% (" + ma.passed_cases + "/" + b.total_cases + ")</span></td>" +
-          '<td class="mono"><span class="tag tag-pass">' + ma.duplicate_mutating_tool_calls + " duplicates</span></td>" +
-          '<td class="mono">' + ma.idempotent_replays_intercepted + " intercepted</td>" +
-          '<td class="mono">' + ma.retries_recovered + " recovered</td>" +
-          '<td class="mono" style="color:var(--pass);">' + fmtUsd(ma.avg_cost_per_resolved_ticket_usd, 5) + " (-" + Number(d.cost_per_resolved_ticket_reduction_pct).toFixed(1) + "%)</td>" +
-          '<td class="mono">' + Math.round(ma.avg_latency_ms).toLocaleString() + " ms</td>" +
-          '<td class="mono">' + Math.round(ma.p95_latency_ms).toLocaleString() + " ms (-" + Number(d.p95_latency_reduction_pct).toFixed(1) + "%)</td>" +
+          '<td class="mono"><span class="tag tag-pass">' + ma.duplicate_refunds + " duplicates</span></td>" +
+          '<td class="mono">' + ma.post_commit_drops_recovered_via_idempotency + " recovered (already_processed)</td>" +
+          '<td class="mono">' + fmtUsd(ma.avg_cost_per_resolved_ticket_usd, 5) + "</td>" +
+          '<td class="mono">' + fmtUsd(ma.total_cost_usd, 4) + "</td>" +
+          '<td class="mono">' + Math.round(ma.p50_latency_ms).toLocaleString() + " ms</td>" +
+          '<td class="mono">' + Math.round(ma.p95_latency_ms).toLocaleString() + " ms</td>" +
         "</tr>";
 
-      // Category Table
       const cats = b.by_category || {};
+      document.getElementById("bench-cat-bars").innerHTML = Object.entries(cats).map(([k, v]) =>
+        '<div>' +
+          '<div class="bar-group-title">' +
+            '<span>' + esc(CAT_LABELS[k] || k) + " (" + v.total + ")</span>" +
+            '<span class="mono" style="font-size:0.72rem;">3-Agent ' + Number(v.multi_agent_accuracy_pct).toFixed(0) + "% vs Mono " + Number(v.monolithic_accuracy_pct).toFixed(0) + "%</span>" +
+          "</div>" +
+          '<div class="bar-track"><div class="bar-fill-ma" style="width:' + Math.max(2, v.multi_agent_accuracy_pct) + '%;"></div></div>' +
+          '<div class="bar-track"><div class="bar-fill-mono" style="width:' + Math.max(2, v.monolithic_accuracy_pct) + '%;"></div></div>' +
+        "</div>"
+      ).join("");
+
       document.getElementById("bench-cat-tbody").innerHTML = Object.entries(cats).map(([k, v]) =>
         "<tr>" +
           "<td><strong>" + esc(CAT_LABELS[k] || k) + "</strong></td>" +
           '<td class="mono">' + esc(v.total) + "</td>" +
-          '<td class="mono"><span class="tag ' + (v.monolithic_accuracy_pct < 60 ? "tag-fail" : "tag-warn") + '">' + Number(v.monolithic_accuracy_pct).toFixed(1) + "% (" + v.monolithic_passed + "/" + v.total + ")</span></td>" +
+          '<td class="mono"><span class="tag ' + (v.monolithic_accuracy_pct < 75 ? "tag-fail" : "tag-warn") + '">' + Number(v.monolithic_accuracy_pct).toFixed(1) + "% (" + v.monolithic_passed + "/" + v.total + ")</span></td>" +
           '<td class="mono"><span class="tag tag-pass">' + Number(v.multi_agent_accuracy_pct).toFixed(1) + "% (" + v.multi_agent_passed + "/" + v.total + ")</span></td>" +
-          '<td class="mono">' + (v.monolithic_duplicates > 0 ? '<span class="tag tag-fail">' + v.monolithic_duplicates + " dup refunds</span>" : "0") + "</td>" +
+          '<td class="mono">' + (v.monolithic_duplicates > 0 ? '<span class="tag tag-fail">' + v.monolithic_duplicates + "</span>" : "0") + "</td>" +
           '<td class="mono"><span class="tag tag-pass">' + v.multi_agent_duplicates + "</span></td>" +
         "</tr>"
       ).join("");
@@ -1471,39 +1453,46 @@ if existing:
       const q = (document.getElementById("bench-search").value || "").trim().toLowerCase();
 
       const filtered = b.cases.filter((c) => {
+        const m = c.single_monolithic_prompt;
+        const a = c.three_agent_scoped_fastmcp;
         if (cat !== "all" && c.scenario_category !== cat) return false;
-        if (spec === "mono_fail" && c.monolithic.passed) return false;
-        if (spec === "mono_dup" && !(c.monolithic.duplicate_mutating_calls > 0)) return false;
-        if (spec === "ma_replay" && !(c.multi_agent.idempotent_replays > 0)) return false;
+        if (spec === "mono_fail" && m.passed) return false;
+        if (spec === "mono_dup" && !(m.duplicate_refunds > 0)) return false;
+        if (spec === "ma_replay" && !(a.post_commit_drops_recovered > 0)) return false;
         if (q) {
-          const hay = (c.ticket_id + " " + c.customer_name + " " + c.customer_tier + " " + c.message + " " + (c.expected_order_id || "") + " " + c.expected_action).toLowerCase();
+          const hay = (c.ticket_id + " " + c.customer_name + " " + c.customer_tier + " " + c.message + " " + (c.expected_order_id || "") + " " + c.expected_policy_clause).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      document.getElementById("cases-count-tag").textContent = "Showing " + filtered.length + " of " + b.cases.length + " cases";
+      document.getElementById("cases-count-tag").textContent = "Showing " + filtered.length + " of " + b.cases.length + " tickets";
 
       document.getElementById("bench-cases-tbody").innerHTML = filtered.map((c) => {
-        const m = c.monolithic;
-        const a = c.multi_agent;
+        const m = c.single_monolithic_prompt;
+        const a = c.three_agent_scoped_fastmcp;
         return (
           "<tr>" +
             '<td><strong class="mono" style="font-size:0.74rem;">' + esc(c.ticket_id) + '</strong> <span class="tag">' + esc(c.customer_tier) + "</span><br/>" +
-              '<span style="font-size:0.78rem;color:var(--ink-muted);">' + esc(c.customer_name) + " · " + esc(c.expected_order_id || "No Order") + "</span></td>" +
-            '<td style="font-size:0.76rem;">' + esc(CAT_LABELS[c.scenario_category] || c.scenario_category) + '<br/><span class="mono" style="font-size:0.66rem;color:var(--ink-muted);">' + Math.round(c.injected_timeout_rate * 100) + "% chaos</span></td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + esc(c.expected_action) + "</td>" +
+              '<span style="font-size:0.76rem;color:var(--ink-muted);">' + esc(c.customer_name) + " · " + esc(c.expected_order_id || "No Order") + "</span></td>" +
+            '<td style="font-size:0.76rem;">' + esc(CAT_LABELS[c.scenario_category] || c.scenario_category) + "</td>" +
+            '<td class="mono" style="font-size:0.71rem;">' + esc(c.expected_action) +
+              (c.expected_refund_cents > 0 ? ("<br/>" + fmtCents(c.expected_refund_cents)) : ("<br/>" + esc(c.expected_policy_clause))) + "</td>" +
             '<td><span class="tag ' + (m.passed ? "tag-pass" : "tag-fail") + '">' + (m.passed ? "PASS" : "FAIL") + ": " + esc(m.action_taken) + "</span>" +
-              (m.duplicate_mutating_calls > 0 ? '<br/><span class="tag tag-fail" style="margin-top:3px;">' + m.duplicate_mutating_calls + " DUP REFUND</span>" : "") + "</td>" +
-            '<td><span class="tag tag-pass">PASS: ' + esc(a.action_taken) + "</span>" +
-              (a.policy_exception ? '<br/><span class="tag tag-violet" style="margin-top:3px;">' + esc(a.policy_exception) + "</span>" : "") + "</td>" +
-            '<td class="mono" style="font-size:0.72rem;">' + a.retries_recovered + " ret" +
-              (a.idempotent_replays > 0 ? '<br/><span class="tag tag-accent" style="margin-top:3px;">' + a.idempotent_replays + " replay</span>" : "") + "</td>" +
-            '<td class="mono" style="font-size:0.71rem;"><span style="color:var(--pass);font-weight:700;">' + fmtUsd(a.cost_usd, 5) + '</span><br/><span style="color:var(--ink-muted);">vs ' + fmtUsd(m.cost_usd, 4) + "</span></td>" +
+              (m.refund_cents > 0 ? ('<div class="mono" style="font-size:0.68rem;margin-top:2px;">' + esc(m.target_order_id || "") + " · " + fmtCents(m.refund_cents) + "</div>") : "") +
+              (m.duplicate_refunds > 0 ? '<span class="tag tag-fail" style="margin-top:3px;">' + m.duplicate_refunds + " DUP REFUND</span>" : "") + "</td>" +
+            '<td><span class="tag ' + (a.passed ? "tag-pass" : "tag-fail") + '">' + (a.passed ? "PASS" : "FAIL") + ": " + esc(a.action_taken) + "</span>" +
+              (a.refund_cents > 0 ? ('<div class="mono" style="font-size:0.68rem;margin-top:2px;">' + esc(a.target_order_id || "") + " · " + fmtCents(a.refund_cents) + "</div>") : "") +
+              (a.policy_clause ? ('<div class="mono" style="font-size:0.66rem;color:var(--ink-muted);">' + esc(a.policy_clause) + "</div>") : "") + "</td>" +
+            '<td class="mono" style="font-size:0.71rem;">' +
+              (a.post_commit_drops_recovered > 0
+                ? '<span class="tag tag-accent">DROP → already_processed</span>'
+                : '<span style="color:var(--ink-muted);">0 drops</span>') + "</td>" +
+            '<td class="mono" style="font-size:0.7rem;">' + fmtUsd(a.cost_usd, 5) + "<br/>" + Math.round(a.latency_ms) + " ms</td>" +
             '<td><button class="btn btn-secondary btn-sm" onclick="testCaseInLab(\'' + esc(c.ticket_id) + '\')">Test</button></td>' +
           "</tr>"
         );
-      }).join("") || '<tr><td colspan="8" style="color:var(--ink-muted);">No matching scenarios found.</td></tr>';
+      }).join("") || '<tr><td colspan="8" style="color:var(--ink-muted);">No matching tickets.</td></tr>';
     }
 
     async function init() {

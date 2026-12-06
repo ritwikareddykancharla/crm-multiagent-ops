@@ -1,4 +1,4 @@
-"""FastAPI backend for the Multi-Agent CRM & Contact-Center Resolution Pipeline."""
+"""FastAPI service for the Scoped 3-Agent Contact-Center Resolution Pipeline."""
 
 from __future__ import annotations
 
@@ -15,23 +15,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from backend.app.agents import (
-    MonolithicBaselineAgent,
-    ScopedMultiAgentPipeline,
+    MonolithicBaselinePipeline,
+    ThreeAgentScopedPipeline,
     TicketInput,
 )
 from backend.app.crm_db import CRMDatabase
 from backend.app.mcp_tools import MCP_TOOL_CATALOG
 from backend.app.scenarios import SCENARIO_CASES
+from backend.app.telemetry import DEFAULT_BEDROCK_MODEL_ID
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARK_RESULTS_PATH = REPO_ROOT / "benchmarks" / "results.json"
 
 app = FastAPI(
     title="CRM Multi-Agent Contact-Center Operations API",
-    version="1.0.0",
+    version="2.0.0",
     description=(
-        "Scoped 3-Agent Contact-Center Resolution Pipeline with MCP Idempotent Tools, "
-        "Chaos Timeout Recovery, and LangFuse/OpenTelemetry Cost Instrumentation."
+        "Scoped 3-Agent Contact-Center Resolution Pipeline (Triage -> Lookup -> Resolution) "
+        "with Pydantic handoffs, FastMCP idempotent tools, PostgreSQL/SQLite parity, "
+        "and Langfuse per-ticket telemetry."
     ),
 )
 
@@ -51,12 +53,21 @@ class ResolveTicketRequest(BaseModel):
     customer_id: str = Field(..., description="CRM customer ID (e.g. CUST-1002)")
     message: str = Field(..., min_length=3, description="Customer complaint or request text")
     channel: str = Field(default="chat", description="Support channel")
-    timeout_rate: float = Field(
-        default=0.15, ge=0.0, le=0.5, description="Injected upstream MCP API timeout rate (0.0 - 0.5)"
+    post_commit_drop_rate: float = Field(
+        default=0.15,
+        ge=0.0,
+        le=1.0,
+        description="Post-commit issue_refund response drop rate (0.0 - 1.0)",
     )
-    seed: int = Field(default=42, description="Deterministic RNG seed for chaos simulation")
+    seed: int = Field(default=2026, description="Deterministic seed for post-commit drop selection")
     compare_monolith: bool = Field(
-        default=False, description="Also run the monolithic baseline in an isolated DB for comparison"
+        default=True,
+        description="Also run the single monolithic baseline on an isolated unprotected store",
+    )
+    mode: str = Field(
+        default="deterministic",
+        pattern="^(deterministic|bedrock)$",
+        description="Execution engine: deterministic (offline policy) or bedrock (live Claude Haiku 4.5)",
     )
 
 
@@ -64,16 +75,27 @@ class ResolveTicketRequest(BaseModel):
 def health() -> Dict[str, Any]:
     return {
         "status": "healthy",
+        "runtime": "fastapi-python3.12",
         "service": "crm-multiagent-ops",
+        "db_backend": _DB.backend_name,
         "mcp_tools_registered": len(MCP_TOOL_CATALOG),
         "scenarios_loaded": len(SCENARIO_CASES),
+        "bedrock_model_id": DEFAULT_BEDROCK_MODEL_ID,
         "timestamp": int(time.time()),
     }
 
 
 @app.get("/api/tools")
 def list_mcp_tools() -> Dict[str, Any]:
-    return {"protocol": "mcp/2025-03", "tools": MCP_TOOL_CATALOG}
+    return {
+        "protocol": "fastmcp/mcp",
+        "tool_scopes": {
+            "triage": [],
+            "lookup": ["get_customer", "get_order", "get_return_policy"],
+            "resolution": ["issue_refund", "escalate_ticket"],
+        },
+        "tools": MCP_TOOL_CATALOG,
+    }
 
 
 @app.get("/api/tickets")
@@ -97,7 +119,7 @@ def get_benchmark() -> Dict[str, Any]:
     if not BENCHMARK_RESULTS_PATH.exists():
         raise HTTPException(
             status_code=404,
-            detail="benchmarks/results.json not generated yet. Run python3 benchmarks/run_benchmark.py",
+            detail="benchmarks/results.json not found. Run python3 benchmarks/run_benchmark.py --mode bedrock",
         )
     return json.loads(BENCHMARK_RESULTS_PATH.read_text(encoding="utf-8"))
 
@@ -113,20 +135,29 @@ def resolve_ticket(req: ResolveTicketRequest) -> Dict[str, Any]:
     )
 
     _DB.reset_order_statuses()
-    pipeline = ScopedMultiAgentPipeline(_DB, timeout_rate=req.timeout_rate, seed=req.seed)
+    pipeline = ThreeAgentScopedPipeline(
+        _DB,
+        post_commit_drop_rate=req.post_commit_drop_rate,
+        seed=req.seed,
+        mode=req.mode,
+    )
     result = pipeline.resolve(ticket)
     payload: Dict[str, Any] = {
         "resolution": asdict(result),
-        "timeout_rate": req.timeout_rate,
-        "ledger_summary": _DB.get_ledger_snapshot(limit=25)["summary"],
+        "post_commit_drop_rate": req.post_commit_drop_rate,
+        "ledger_summary": _DB.get_ledger_snapshot(limit=30)["summary"],
     }
 
     if req.compare_monolith:
-        iso_db = CRMDatabase(":memory:")
+        iso_db = CRMDatabase(":memory:", allow_unprotected_baseline=True)
         try:
-            baseline = MonolithicBaselineAgent(iso_db, timeout_rate=req.timeout_rate, seed=req.seed)
-            base_res = baseline.resolve(ticket)
-            payload["monolith_comparison"] = asdict(base_res)
+            baseline = MonolithicBaselinePipeline(
+                iso_db,
+                post_commit_drop_rate=req.post_commit_drop_rate,
+                seed=req.seed,
+                mode=req.mode,
+            )
+            payload["monolith_comparison"] = asdict(baseline.resolve(ticket))
         finally:
             iso_db.close()
 
@@ -134,7 +165,7 @@ def resolve_ticket(req: ResolveTicketRequest) -> Dict[str, Any]:
 
 
 @app.get("/api/crm-ledger")
-def get_crm_ledger(limit: int = 50) -> Dict[str, Any]:
+def get_crm_ledger(limit: int = 60) -> Dict[str, Any]:
     return _DB.get_ledger_snapshot(limit=limit)
 
 

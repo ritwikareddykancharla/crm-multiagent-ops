@@ -1,7 +1,8 @@
-"""Zero-dependency AWS Lambda Function URL handler for CloudFront `/api/*`.
+"""AWS Lambda Function URL handler for CloudFront `/api/*` origin.
 
 Serves `/api/health`, `/api/tools`, `/api/tickets`, `/api/benchmark`, `/api/resolve`,
-`/api/crm-ledger`, and `/api/reset` using only the Python standard library + backend/app/*.
+`/api/crm-ledger`, and `/api/reset` on AWS Lambda Python 3.12 with the shared
+`portfolio-bedrock-rate-limiter` layer attached.
 """
 
 from __future__ import annotations
@@ -15,13 +16,14 @@ from pathlib import Path
 from typing import Any, Dict
 
 from backend.app.agents import (
-    MonolithicBaselineAgent,
-    ScopedMultiAgentPipeline,
+    MonolithicBaselinePipeline,
+    ThreeAgentScopedPipeline,
     TicketInput,
 )
 from backend.app.crm_db import CRMDatabase
 from backend.app.mcp_tools import MCP_TOOL_CATALOG
 from backend.app.scenarios import SCENARIO_CASES
+from backend.app.telemetry import DEFAULT_BEDROCK_MODEL_ID
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK_RESULTS_PATH = REPO_ROOT / "benchmarks" / "results.json"
@@ -29,15 +31,22 @@ BENCHMARK_RESULTS_PATH = REPO_ROOT / "benchmarks" / "results.json"
 _LAMBDA_DB = CRMDatabase(":memory:")
 
 
-def _seed_demo_ledger_once() -> None:
-    """Pre-populate 3 representative idempotent ledger entries on cold start so /api/crm-ledger is rich immediately."""
+def _seed_initial_ledger_once() -> None:
+    """Seed representative ledger entries on cold start so /api/crm-ledger shows live rows immediately."""
     snap = _LAMBDA_DB.get_ledger_snapshot(limit=5)
     if snap["summary"]["idempotency_keys_recorded"] > 0:
         return
-    demo_pipe = ScopedMultiAgentPipeline(_LAMBDA_DB, timeout_rate=0.25, seed=108)
-    for idx in (0, 10, 26):
-        c = SCENARIO_CASES[idx]
-        demo_pipe.resolve(TicketInput(**c))
+    pipe = ThreeAgentScopedPipeline(
+        _LAMBDA_DB,
+        post_commit_drop_rate=0.15,
+        seed=2026,
+        mode="deterministic",
+    )
+    for tid in ("TKT-4003", "TKT-4017", "TKT-4023"):
+        case = next((c for c in SCENARIO_CASES if c["ticket_id"] == tid), None)
+        if case:
+            _LAMBDA_DB.reset_order_statuses()
+            pipe.resolve(TicketInput(**case))
 
 
 def _json_response(status: int, body: Dict[str, Any]) -> Dict[str, Any]:
@@ -65,7 +74,7 @@ def _parse_body(event: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def lambda_handler(event: Dict[str, Any], _context: Any = None) -> Dict[str, Any]:
-    _seed_demo_ledger_once()
+    _seed_initial_ledger_once()
 
     http_ctx = event.get("requestContext", {}).get("http", {})
     method = (http_ctx.get("method") or event.get("httpMethod") or "GET").upper()
@@ -81,14 +90,27 @@ def lambda_handler(event: Dict[str, Any], _context: Any = None) -> Dict[str, Any
                 "status": "healthy",
                 "runtime": "aws-lambda-python3.12",
                 "service": "crm-multiagent-ops",
+                "db_backend": _LAMBDA_DB.backend_name,
                 "mcp_tools_registered": len(MCP_TOOL_CATALOG),
                 "scenarios_loaded": len(SCENARIO_CASES),
+                "bedrock_model_id": DEFAULT_BEDROCK_MODEL_ID,
                 "timestamp": int(time.time()),
             },
         )
 
     if method == "GET" and path == "/api/tools":
-        return _json_response(200, {"protocol": "mcp/2025-03", "tools": MCP_TOOL_CATALOG})
+        return _json_response(
+            200,
+            {
+                "protocol": "fastmcp/mcp",
+                "tool_scopes": {
+                    "triage": [],
+                    "lookup": ["get_customer", "get_order", "get_return_policy"],
+                    "resolution": ["issue_refund", "escalate_ticket"],
+                },
+                "tools": MCP_TOOL_CATALOG,
+            },
+        )
 
     if method == "GET" and path == "/api/tickets":
         customers = {c["customer_id"]: c for c in _LAMBDA_DB.list_customers()}
@@ -130,8 +152,11 @@ def lambda_handler(event: Dict[str, Any], _context: Any = None) -> Dict[str, Any
         if not customer_id or not message:
             return _json_response(400, {"error": "customer_id and message are required"})
 
-        timeout_rate = max(0.0, min(0.5, float(body.get("timeout_rate", 0.15))))
-        seed = int(body.get("seed", 42))
+        drop_rate = max(
+            0.0,
+            min(1.0, float(body.get("post_commit_drop_rate", body.get("timeout_rate", 0.15)))),
+        )
+        seed = int(body.get("seed", 2026))
         ticket_id = str(body.get("ticket_id") or f"LIVE-{uuid.uuid4().hex[:6].upper()}")
         channel = str(body.get("channel") or "chat")
         compare_monolith = bool(body.get("compare_monolith", True))
@@ -143,21 +168,30 @@ def lambda_handler(event: Dict[str, Any], _context: Any = None) -> Dict[str, Any
             message=message,
         )
 
-        # Use an isolated copy of order status for repeatable demo runs while recording to _LAMBDA_DB
         _LAMBDA_DB.reset_order_statuses()
-        pipeline = ScopedMultiAgentPipeline(_LAMBDA_DB, timeout_rate=timeout_rate, seed=seed)
+        pipeline = ThreeAgentScopedPipeline(
+            _LAMBDA_DB,
+            post_commit_drop_rate=drop_rate,
+            seed=seed,
+            mode="deterministic",
+        )
         result = pipeline.resolve(ticket)
 
         resp_body: Dict[str, Any] = {
             "resolution": asdict(result),
-            "timeout_rate": timeout_rate,
-            "ledger_summary": _LAMBDA_DB.get_ledger_snapshot(limit=25)["summary"],
+            "post_commit_drop_rate": drop_rate,
+            "ledger_summary": _LAMBDA_DB.get_ledger_snapshot(limit=30)["summary"],
         }
 
         if compare_monolith:
-            iso_db = CRMDatabase(":memory:")
+            iso_db = CRMDatabase(":memory:", allow_unprotected_baseline=True)
             try:
-                base = MonolithicBaselineAgent(iso_db, timeout_rate=timeout_rate, seed=seed)
+                base = MonolithicBaselinePipeline(
+                    iso_db,
+                    post_commit_drop_rate=drop_rate,
+                    seed=seed,
+                    mode="deterministic",
+                )
                 resp_body["monolith_comparison"] = asdict(base.resolve(ticket))
             finally:
                 iso_db.close()

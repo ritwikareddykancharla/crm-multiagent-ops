@@ -1,8 +1,24 @@
 [project]
 name = "crm-multiagent-ops"
-version = "1.0.0"
-description = "Multi-Agent CRM & Contact-Center Resolution Pipeline (MCP + Idempotent Tools + LangFuse)"
+version = "2.0.0"
+description = "Scoped 3-Agent Contact-Center Resolution Pipeline with FastMCP Idempotent Tools, PostgreSQL/SQLite Parity, and Langfuse Telemetry"
 requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "fastmcp>=2.0.0",
+    "langfuse>=2.53.0",
+    "boto3>=1.35.0",
+    "httpx>=0.27.0",
+    "tenacity>=9.0.0",
+    "psycopg[binary]>=3.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

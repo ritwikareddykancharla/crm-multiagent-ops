@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  backend-tests-and-benchmark:
+  backend-tests-and-release-gate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -21,10 +21,10 @@ jobs:
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
 
-      - name: Execute 40-case contact-center CI regression benchmark
-        run: python3 benchmarks/run_benchmark.py
+      - name: Run 40-scenario offline fault-injection release gate
+        run: python3 benchmarks/run_benchmark.py --mode deterministic --drop-rate 0.15 --no-write
 
-      - name: Run idempotency & multi-agent pytest suite
+      - name: Run idempotency, FastMCP scope, Pydantic handoff, and API pytest suite
         run: pytest -v
 
   frontend-build:

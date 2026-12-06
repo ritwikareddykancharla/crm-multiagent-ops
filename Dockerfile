@@ -6,10 +6,12 @@ COPY backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 
 COPY pyproject.toml /app/pyproject.toml
+COPY sql /app/sql
+COPY data /app/data
 COPY backend /app/backend
 COPY benchmarks /app/benchmarks
 
-RUN python3 benchmarks/run_benchmark.py
+RUN python3 benchmarks/run_benchmark.py --mode deterministic --no-write
 
 EXPOSE 8000
 

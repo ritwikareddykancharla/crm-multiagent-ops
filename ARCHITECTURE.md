@@ -1,69 +1,77 @@
-# Architecture — Multi-Agent CRM & Contact-Center Resolution Pipeline
+# Architecture — Multi-Agent Contact-Center Resolution Pipeline
 
-## 1. System Topology (Scoped 3-Agent + Idempotent MCP + LangFuse)
+## 1. System Topology (Scoped 3-Agent + FastMCP + PostgreSQL/SQLite + Langfuse)
 
-Rather than dumping raw customer conversation history, full order tables, and an entire return policy handbook into a single expensive frontier prompt, **AegisCRM (`crm-multiagent-ops`)** separates responsibilities into three scoped agents passing compact typed dataclasses (`TriageHandoff` and `PolicyAssessment`) across an MCP Tool Server backed by a strict SHA-256 idempotency ledger.
+Monolithic customer-support agents fail in enterprise contact centers along three predictable fault lines: **duplicate financial mutations** on post-commit timeout retries, **privilege escalation** when triage and lookup steps hold write tools, and **context drift** from forwarding raw multi-turn chat transcripts across reasoning steps.
+
+**AegisCRM (`crm-multiagent-ops`)** separates ticket resolution into three strictly scoped agents communicating exclusively through validated **Pydantic v2** handoff contracts over a **FastMCP** tool server backed by a 4-table relational ledger (`customers`, `orders`, `tickets`, `refunds`) with database-level `UNIQUE(refunds.idempotency_key)` enforcement.
 
 ```mermaid
 flowchart LR
-    User["Customer Ticket (Chat / Email / Portal / Phone)"] --> API["FastAPI / AWS Lambda API (/api/resolve)"]
-    API --> A1["Agent 1: Intent & Tier Triage (Haiku Scoped)"]
-    A1 -- "MCP Read: get_customer_tier" --> MCP["MCP Tool Server (mcp/2025-03)"]
-    A1 -- "Compact TriageHandoff (~112 tok)" --> A2["Agent 2: Knowledge & Order Lookup (Nova Lite)"]
-    A2 -- "MCP Read: get_order_history + lookup_return_policy" --> MCP
-    A2 -- "Typed PolicyAssessment (~155 tok)" --> A3["Agent 3: Action & Escalation (Haiku Scoped)"]
-    A3 -- "MCP Mutating + SHA-256 idempotency_key" --> MCP
-    MCP --> DB["CRM SQLite / PostgreSQL Store + UNIQUE Idempotency Ledger"]
-    A1 -. "OTel Spans" .-> LF["LangFuse / OpenTelemetry Cost & Latency Tracer"]
-    A2 -. "OTel Spans" .-> LF
-    A3 -. "OTel Spans" .-> LF
+    User["Contact-Center Ticket (Chat / Email / Portal / Phone)"] --> API["FastAPI / AWS Lambda API (/api/resolve)"]
+    API --> A1["1. Triage Agent (No CRM Tools)"]
+    A1 -- "Pydantic TriageHandoff" --> A2["2. Lookup Agent (Read-Only FastMCP)"]
+    A2 -- "get_customer / get_order / get_return_policy" --> MCP["FastMCP Tool Server (ScopedToolExecutor)"]
+    A2 -- "Pydantic EligibilityHandoff" --> A3["3. Resolution Agent (Write-Only FastMCP)"]
+    A3 -- "issue_refund / escalate_ticket" --> MCP
+    MCP -- "INSERT ... ON CONFLICT (idempotency_key) DO NOTHING" --> DB["PostgreSQL (psycopg) / SQLite 4-Table Ledger"]
+    A1 -. "session_id = ticket_id" .-> LF["Langfuse / OpenTelemetry Telemetry"]
+    A2 -. "session_id = ticket_id" .-> LF
+    A3 -. "session_id = ticket_id" .-> LF
     MCP -. "Retry & Replay Spans" .-> LF
-    A3 --> Out["Grounded Customer Reply + Audit Receipt"]
+    A3 --> Out["Grounded Customer Confirmation + Audit Trail"]
 ```
 
-## 2. Post-Commit ACK Timeout & Idempotency Sequence
+## 2. Database-Level Idempotency Under Post-Commit Response Drops
 
-The hardest distributed failure mode in agentic customer-service pipelines is the **Post-Commit ACK Timeout**: the payment or CRM ledger commits a refund, then the API gateway drops the response before HTTP 200 reaches the agent.
+The most dangerous distributed failure mode in automated refund pipelines is the **post-commit response drop**: PostgreSQL commits the refund transaction, then an upstream gateway timeout drops the HTTP 200 response before it reaches the Resolution Agent.
 
-- **Without idempotency keys (Monolithic Baseline):** retrying `issue_refund` commits a second row in `refund_ledger` (**duplicate refund**).
-- **With deterministic SHA-256 `idempotency_key` (`MCPToolServer`):** retrying checks `idempotency_ledger` before writing, verifies the `request_hash` to block payload tampering, increments `attempt_count`, and replays the exact committed receipt with **0 duplicate writes**.
+- **Unprotected Baseline (`single_monolithic_prompt`):** Retrying `issue_refund` executes a second `INSERT`, creating a real **duplicate refund**.
+- **Idempotent FastMCP Layer (`three_agent_scoped_fastmcp`):** `issue_refund` computes deterministic `idempotency_key = f"{ticket_id}:{order_id}:refund"` and executes `INSERT INTO refunds (...) VALUES (...) ON CONFLICT (idempotency_key) DO NOTHING`. On retry after a post-commit drop, `rowcount == 0` triggers an `attempt_count` increment and returns the original `refund_id` with `status: "already_processed"` and **0 duplicate rows**.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant A3 as Agent 3 (Action & Escalation)
-    participant MCP as MCP Tool Server
-    participant DB as CRM Ledger (UNIQUE idempotency_key)
-    participant LF as LangFuse / OTel Tracer
+    participant A3 as Resolution Agent (Write-Only Scope)
+    participant MCP as FastMCP Tool Server
+    participant DB as PostgreSQL / SQLite (UNIQUE idempotency_key)
+    participant LF as Langfuse (session_id = ticket_id)
 
-    A3->>A3: Compute idem_issue_refund_<sha256[:16]>
-    A3->>MCP: call_tool("issue_refund", args, idempotency_key)
-    MCP->>DB: SELECT * FROM idempotency_ledger WHERE idempotency_key = ?
-    DB-->>MCP: Not found (first execution)
-    MCP->>DB: BEGIN TX -> INSERT refund_ledger + INSERT idempotency_ledger -> COMMIT
-    DB-->>MCP: Committed (refund_id = REF-XXXX)
-    MCP--xA3: 504 Gateway Timeout (post_commit_ack_timeout!)
-    A3->>LF: Record span status="retried_timeout" + backoff_ms
+    A3->>MCP: issue_refund(ticket_id, order_id, amount_cents, reason)
+    MCP->>DB: INSERT INTO refunds (...) VALUES (...) ON CONFLICT (idempotency_key) DO NOTHING
+    DB-->>MCP: COMMIT (rowcount=1, refund_id=REF-XXXX)
+    MCP--xA3: PostCommitTimeoutError (15% post-commit response drop)
+    A3->>LF: Record span status="retried_post_commit_drop"
 
-    Note over A3,MCP: Exponential backoff retry with IDENTICAL idempotency_key
+    Note over A3,MCP: Resolution Agent retries issue_refund with identical arguments
 
-    A3->>MCP: RETRY call_tool("issue_refund", args, idempotency_key)
-    MCP->>DB: SELECT * FROM idempotency_ledger WHERE idempotency_key = ?
-    DB-->>MCP: HIT! Committed record found (request_hash matches)
-    MCP->>DB: UPDATE idempotency_ledger SET attempt_count = attempt_count + 1
-    MCP-->>A3: 200 OK (original refund_id, idempotent_replay=true, duplicate_writes=0)
+    A3->>MCP: RETRY issue_refund(ticket_id, order_id, amount_cents, reason)
+    MCP->>DB: INSERT INTO refunds (...) ON CONFLICT (idempotency_key) DO NOTHING
+    DB-->>MCP: Conflict (rowcount=0) -> UPDATE attempt_count + SELECT existing row
+    MCP-->>A3: status="already_processed", refund_id=REF-XXXX (0 duplicates)
     A3->>LF: Record span status="idempotent_replay"
 ```
 
-## 3. Typed Handoff Contracts
+## 3. Programmatic Tool-Scope Isolation & Typed Handoffs
 
-| Handoff Boundary | Dataclass | Typical Token Footprint | Key Fields |
+Agents never generate raw SQL and never share an unrestricted tool registry. `ScopedToolExecutor` enforces per-role allowlists before dispatching to `FastMCP`, raising `ToolScopeViolationError` on any out-of-scope call:
+
+| Agent Role | Allowed FastMCP Tools | Input Contract | Emitted Pydantic Contract |
 | --- | --- | --- | --- |
-| Agent 1 -> Agent 2 | `TriageHandoff` | ~112 tokens | `customer_tier`, `intent`, `extracted_order_ids`, `anger_detected`, `legal_or_chargeback_threat`, `missing_fields` |
-| Agent 2 -> Agent 3 | `PolicyAssessment` | ~155 tokens | `target_order_id`, `eligible_for_refund`, `policy_exception_applied`, `recommended_action`, `recommended_amount_usd`, `policy_citations` |
-| Agent 3 -> MCP Mutating Tool | `MCPToolResponse` | Deterministic key | `idempotency_key`, `idempotent_replay`, `attempt_count`, `refund_id` / `credit_id` / `escalation_id` |
+| **Triage Agent** | `[]` (Zero tools) | Raw ticket + transcript | `TriageHandoff(intent, customer_id, order_id, summary)` |
+| **Lookup Agent** | `get_customer`, `get_order`, `get_return_policy` | `TriageHandoff` only | `EligibilityHandoff(eligible, refund_cents, policy_clause, escalation_reason)` |
+| **Resolution Agent** | `issue_refund`, `escalate_ticket` | `EligibilityHandoff` + `ticket_id` + `order_id` | Committed refund receipt (`status: "issued"` / `"already_processed"`) or Tier-2 ticket escalation |
 
-## 4. Production Deployment Topology (AWS CloudFront + S3 OAC + Lambda)
+## 4. Relational Schema (`sql/schema.sql`)
 
-- **Static UI Origin**: Create UI Pro (`data-theme="obsidian"`) Vite bundle synced to private S3 bucket (`crm-multiagent-web-<account>-<region>`) behind CloudFront Origin Access Control (`crm-multiagent-oac`).
-- **Dynamic API Origin**: Zero-dependency Python 3.12 AWS Lambda (`crm-multiagent-api-origin`) attached to `/api/*` via Lambda Function URL serving `/api/health`, `/api/tools`, `/api/tickets`, `/api/benchmark`, `/api/resolve`, and `/api/crm-ledger`.
+Four normalized tables with identical DDL and `ON CONFLICT (idempotency_key) DO NOTHING` parity across PostgreSQL (`psycopg` when `DATABASE_URL` starts with `postgres`) and SQLite (local / CI / AWS Lambda):
+
+1. `customers` — account tier (`Standard`, `VIP`, `Enterprise`), lifetime value in cents, SLA hours, open disputes.
+2. `orders` — item metadata, category (`electronics`, `apparel`, `final_sale`, `digital_license`, `enterprise_hw`, `perishable`), `amount_cents`, `days_since_delivery`, delivery/defect/refund status.
+3. `tickets` — contact-center ticket lifecycle (`open`, `resolved_refund`, `escalated`), `assigned_queue`, `policy_clause`, `escalation_reason`.
+4. `refunds` — financial refund ledger with `idempotency_key TEXT NOT NULL UNIQUE`, `amount_cents`, `status`, and `attempt_count`.
+
+## 5. Production Deployment Topology (AWS CloudFront + S3 OAC + Lambda)
+
+- **Static Operations Blueprint UI**: `web/index.html` and `docs/architecture.svg` served from private S3 bucket `crm-multiagent-web-796330847946-us-west-2` behind CloudFront Origin Access Control (`E3L0WA0EECSNT2`).
+- **Dynamic API Origin**: Python 3.12 AWS Lambda (`crm-multiagent-api-origin`) with the shared `portfolio-bedrock-rate-limiter:2` layer attached, routed via CloudFront `/api/*` behavior to Lambda Function URL.
